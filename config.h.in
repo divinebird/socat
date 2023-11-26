@@ -162,6 +162,12 @@
 /* Define if you have the clock_gettime function */
 #undef HAVE_CLOCK_GETTIME
 
+/* Define if you have the getresuid function */
+#undef HAVE_GETRESUID
+
+/* Define if you have the getresgid function */
+#undef HAVE_GETRESGID
+
 /* Define if you have the strtoll function */
 #undef HAVE_STRTOLL
 

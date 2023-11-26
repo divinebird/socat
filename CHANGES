@@ -98,6 +98,9 @@ Features:
 	POSIXMQ is now an alias for POSIXMQ-BIDIRECTIONAL. It can also be used
 	in unidirectional context.
 
+	Procan uses getresuid() and getresgid() when available, to determine
+	the saved set-user-ID.
+
 Building:
 	Disabling certain features during configure could break build process.
 
