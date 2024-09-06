@@ -45,6 +45,10 @@ Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
 
+	New option posixmq-flush (mq-flush) for POSIXMQ addresses empty the
+	queue before starting to transfer data.
+	Test: LINUX_POSIXMQ_FLUSH
+
 Building:
 	Disabling certain features during configure could break build process.
 

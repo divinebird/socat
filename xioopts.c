@@ -1032,6 +1032,7 @@ const struct optname optionnames[] = {
 #endif
 	IF_ANY    ("mode",	&opt_perm)
 #if WITH_POSIXMQ
+	IF_ANY	  ("mq-flush",	&opt_posixmq_flush)
 	IF_ANY	  ("mq-prio",	&opt_posixmq_priority)
 #endif
 #ifdef TCP_MAXSEG
@@ -1348,6 +1349,7 @@ const struct optname optionnames[] = {
 	IF_INTERFACE("portsel",	&opt_iff_portsel)
 #endif
 #if WITH_POSIXMQ
+	IF_ANY	  ("posixmq-flush",	&opt_posixmq_flush)
 	IF_ANY	  ("posixmq-priority",	&opt_posixmq_priority)
 #endif
 #if (WITH_IP4 || WITH_IP6) && HAVE_RESOLV_H && WITH_RES_PRIMARY

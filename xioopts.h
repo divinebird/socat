@@ -482,6 +482,7 @@ enum e_optcode {
    OPT_LOWPORT,
    OPT_MAX_CHILDREN,
 #if WITH_POSIXMQ
+   OPT_POSIXMQ_FLUSH,
    OPT_POSIXMQ_PRIORITY,
 #endif
 #ifdef NLDLY
