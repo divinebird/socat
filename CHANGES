@@ -101,6 +101,9 @@ Features:
 	Procan uses getresuid() and getresgid() when available, to determine
 	the saved set-user-ID.
 
+	Procan prints more C-defines, esp.O_*, AI_*, EAI_*; __GLIBC__;
+	added option -V
+
 Building:
 	Disabling certain features during configure could break build process.
 
