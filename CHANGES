@@ -49,6 +49,9 @@ Features:
 	queue before starting to transfer data.
 	Test: LINUX_POSIXMQ_FLUSH
 
+	New options posixmq-maxmsg, posixmq-msgsize.
+	Tests: POSIXMQ_MAXMSG POSIXMQ_MSGSIZE
+
 Building:
 	Disabling certain features during configure could break build process.
 
