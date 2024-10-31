@@ -104,6 +104,8 @@ Features:
 	Procan prints more C-defines, esp.O_*, AI_*, EAI_*; __GLIBC__;
 	added option -V
 
+	Procan tells if char is signed or unsigned
+
 Building:
 	Disabling certain features during configure could break build process.
 
