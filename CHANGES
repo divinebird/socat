@@ -49,12 +49,15 @@ Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
 
-	New option posixmq-flush (mq-flush) for POSIXMQ addresses empty the
+	New option posixmq-flush (mq-flush) for POSIXMQ addresses empties the
 	queue before starting to transfer data.
 	Test: LINUX_POSIXMQ_FLUSH
 
 	New options posixmq-maxmsg, posixmq-msgsize.
 	Tests: POSIXMQ_MAXMSG POSIXMQ_MSGSIZE
+
+	POSIXMQ is now an alias for POSIXMQ-BIDIRECTIONAL. It can also be used
+	in unidirectional context.
 
 Building:
 	Disabling certain features during configure could break build process.
