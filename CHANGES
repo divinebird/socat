@@ -29,6 +29,10 @@ Corrections:
 	or to undefined behaviour before terminating Socat with addresses EXEC,
 	SYSTEM, or SHELL.
 
+	Option ip-add-source-membership did not work.
+	Thanks to Duncan Sands and others for reporting this issue and sending
+	the fix.
+
 Building:
 	Disabling certain features during configure could break build process.
 
