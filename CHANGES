@@ -20,6 +20,8 @@ Corrections:
 
 	Do not log simple successful write with NOTICE level.
 
+	On partial write to not poll with sleep() but use select()/poll().
+
 Building:
 	Disabling certain features during configure could break build process.
 
