@@ -22,6 +22,9 @@ Corrections:
 
 	On partial write to not poll with sleep() but use select()/poll().
 
+	Partial write situations respect total inactivity timeout when
+	nonblocking.
+
 Building:
 	Disabling certain features during configure could break build process.
 
@@ -38,6 +41,7 @@ Testing:
 	SOCKS5-LISTEN, and appropriate tests.
 	SOCKS5 addresses are no longer experimental.
 	Tests: SOCKS5CONNECT_TCP4 SOCKS5LISTEN_TCP4
+
 
 ####################### V 1.8.0.2:
 
