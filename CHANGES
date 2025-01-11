@@ -72,6 +72,8 @@ Building:
 Porting:
 	Fix for old FreeBSD.
 
+	Fixes for old Debian
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
