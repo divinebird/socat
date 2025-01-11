@@ -45,6 +45,13 @@ Corrections:
 	POSIXMQ-* addresses.
 	POSIXMQ addresses are no longer experimental.
 
+	With version 1.8.0.0, and with 1.8.0.1 and option -0, the following
+	command failed:
+	socat UDP-LISTEN:1234,fork,reuseaddr,bind=127.0.0.1 -
+	Message: "E xioopen_ipdgram_listen(): unknown address family 0":
+	Thanks to Brian Woo for reporting this issue.
+	Test: UDP_LISTEN_BIND4
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
