@@ -76,6 +76,9 @@ Porting:
 
 	Fixes for old Scientific/RHEL
 
+	Socat failed to build on platforms without flock() function (AIX,
+	Solaris) due to a missing guard.
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
