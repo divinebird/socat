@@ -18,6 +18,8 @@ Corrections:
 	addresses the explicit socksport (2nd address parameter) was ignored.
 	Thanks to Jakub Fišer for reporting this bug.
 
+	Do not log simple successful write with NOTICE level.
+
 Building:
 	Disabling certain features during configure could break build process.
 
