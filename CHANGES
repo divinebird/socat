@@ -33,6 +33,10 @@ Corrections:
 	Thanks to Duncan Sands and others for reporting this issue and sending
 	the fix.
 
+	Option ip-add-membership with only two parameters crashed or failed
+	when malloc() does not initialize memory with zeros.
+	Thanks to Nicolas Cavallari for reporting and fixing this bug.
+
 Building:
 	Disabling certain features during configure could break build process.
 
@@ -50,6 +54,7 @@ Testing:
 	SOCKS5 addresses are no longer experimental.
 	Tests: SOCKS5CONNECT_TCP4 SOCKS5LISTEN_TCP4
 
+	Added a developer test that overwrites malloc'ed memory with non-zeros.
 
 ####################### V 1.8.0.2:
 
