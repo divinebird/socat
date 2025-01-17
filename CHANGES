@@ -79,6 +79,14 @@ Porting:
 	Socat failed to build on platforms without flock() function (AIX,
 	Solaris) due to a missing guard.
 
+	Newer Linux distributions do not provide libwrap: do not leave unused
+	variable.
+
+	Newer Linux distributions deprecate usleep, replace it.
+
+	OpenSSL-3 loudly deprecates some functions or macros, replace a first
+	bunch of them.
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
@@ -91,6 +99,8 @@ Testing:
 	Tests: SOCKS5CONNECT_TCP4 SOCKS5LISTEN_TCP4
 
 	Added a developer test that overwrites malloc'ed memory with non-zeros.
+
+	Newer Linux distributions now deprecate usleep; replaced it in test.sh
 
 ####################### V 1.8.0.2:
 
