@@ -4,6 +4,10 @@ Security:
 	not given it logs to a file in . (cwd) only when it is not writable by
 	other users.
 
+Testing:
+	test.sh produces file results.txt with columns of test numbers, names,
+	and results.
+
 ####################### V 1.8.0.2:
 
 Security:
