@@ -1,4 +1,9 @@
 ﻿
+Security:
+	readline.sh has new option -lf <logfile> for stderr. If this option is
+	not given it logs to a file in . (cwd) only when it is not writable by
+	other users.
+
 ####################### V 1.8.0.2:
 
 Security:
@@ -1410,6 +1415,7 @@ security:
 
 	Socat security advisory 7
 	MSVR-1499
+	CVE-2016-2217
 	In the OpenSSL address implementation the hard coded 1024 bit DH p
 	parameter was not prime. The effective cryptographic strength of a key
 	exchange using these parameters was weaker than the one one could get by
