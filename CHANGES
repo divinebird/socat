@@ -74,6 +74,8 @@ Porting:
 
 	Fixes for old Debian
 
+	Fixes for old Scientific/RHEL
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
