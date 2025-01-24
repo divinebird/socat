@@ -37,6 +37,10 @@ Corrections:
 	when malloc() does not initialize memory with zeros.
 	Thanks to Nicolas Cavallari for reporting and fixing this bug.
 
+	The readline() library function does not output the newline of empty
+	input lines. Changed Socat to explicitly print the newline in this
+	case.
+
 Building:
 	Disabling certain features during configure could break build process.
 
