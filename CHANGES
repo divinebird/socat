@@ -41,6 +41,10 @@ Corrections:
 	input lines. Changed Socat to explicitly print the newline in this
 	case.
 
+Features:
+	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
+	makes it possible to terminate Socat in case the queue is empty.
+
 Building:
 	Disabling certain features during configure could break build process.
 
