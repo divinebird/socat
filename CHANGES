@@ -11,6 +11,8 @@ Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
 
+	Fixed a few testing issues
+
 ####################### V 1.8.0.2:
 
 Security:
