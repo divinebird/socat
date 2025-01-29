@@ -17,11 +17,14 @@ Corrections:
 Building:
 	Disabling certain features during configure could break build process.
 
+Porting:
+	Fix for old FreeBSD.
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
 
-	Fixed a few testing issues
+	Fixed a few testing issues.
 
 ####################### V 1.8.0.2:
 
