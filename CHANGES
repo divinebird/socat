@@ -14,6 +14,10 @@ Corrections:
 	corrected test IGNOREEOF.
 	Thanks to Rusty Bird for the precise problem report.
 
+	Fixed the regression introduced with version 1.8.0.1 that in socks5
+	addresses the explicit socksport (2nd address parameter) was ignored.
+	Thanks to Jakub Fišer for reporting this bug.
+
 Building:
 	Disabling certain features during configure could break build process.
 
