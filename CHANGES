@@ -10,6 +10,10 @@ Corrections:
 	filan -s  displayed "(stream)" instead of "tcp" with addresses
 	(regression).
 
+	Fixed a bug that made ignoreeof fail in 1.8.0.0 and 1.8.0.1;
+	corrected test IGNOREEOF.
+	Thanks to Rusty Bird for the precise problem report.
+
 Building:
 	Disabling certain features during configure could break build process.
 
