@@ -7,6 +7,9 @@ Security:
 Corrections:
 	Fixed display of option phases in help output.
 
+	filan -s  displayed "(stream)" instead of "tcp" with addresses
+	(regression).
+
 Building:
 	Disabling certain features during configure could break build process.
 
