@@ -25,6 +25,10 @@ Corrections:
 	Partial write situations respect total inactivity timeout when
 	nonblocking.
 
+	Fixed a bug that could lead to error "xiopoll(...): Bad file descriptor"
+	or to undefined behaviour before terminating Socat with addresses EXEC,
+	SYSTEM, or SHELL.
+
 Building:
 	Disabling certain features during configure could break build process.
 
