@@ -30,6 +30,11 @@ Testing:
 
 	Fixed a few testing issues.
 
+	Added test script sock5server-echo.sh for SOCKS5-CONNECT and
+	SOCKS5-LISTEN, and appropriate tests.
+	SOCKS5 addresses are no longer experimental.
+	Tests: SOCKS5CONNECT_TCP4 SOCKS5LISTEN_TCP4
+
 ####################### V 1.8.0.2:
 
 Security:
