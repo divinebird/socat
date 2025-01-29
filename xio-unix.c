@@ -257,7 +257,12 @@ static int xioopen_unix_connect(
 
    if (retropt_bind(opts, pf, socktype, protocol, (struct sockaddr *)&us, &uslen,
 		    (addrdesc->arg1/*abstract*/<<1)|sfd->para.socket.un.tight,
-		    sfd->para.socket.ip.ai_flags)
+#if WITH_TCP
+		    sfd->para.socket.ip.ai_flags
+#else
+		    0
+#endif /* WITH_TCP */
+)
       == STAT_OK) {
       needbind = true;
    }
@@ -426,7 +431,12 @@ static int xioopen_unix_sendto(
 
    if (retropt_bind(opts, pf, socktype, protocol, (struct sockaddr *)&us, &uslen,
 		    (addrdesc->arg1/*abstract*/<<1)| sfd->para.socket.un.tight,
-		    sfd->para.socket.ip.ai_flags)
+#if WITH_TCP
+		    sfd->para.socket.ip.ai_flags
+#else
+		    0
+#endif /* WITH_TCP */
+		    )
        == STAT_OK) {
       needbind = true;
    }
@@ -709,7 +719,12 @@ _xioopen_unix_client(
 
    if (retropt_bind(opts, pf, socktype, protocol, &us.soa, &uslen,
 		    (abstract<<1)|sfd->para.socket.un.tight,
-		    sfd->para.socket.ip.ai_flags)
+#if WITH_TCP
+		    sfd->para.socket.ip.ai_flags
+#else
+		    0
+#endif /* WITH_TCP */
+		    )
        != STAT_NOACTION) {
       needbind = true;
    }
