@@ -52,6 +52,10 @@ Corrections:
 	Thanks to Brian Woo for reporting this issue.
 	Test: UDP_LISTEN_BIND4
 
+	Protected SSL_connect() from SIGCHLD,SIGUSR1.
+
+	Nanosleep() trace output now in decimal form.
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
