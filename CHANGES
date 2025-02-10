@@ -102,6 +102,7 @@ Features:
 	the saved set-user-ID.
 
 	Procan prints more C-defines, esp.O_*, AI_*, EAI_*; __GLIBC__;
+	prints some C-defines in oct and hex;
 	added option -V
 
 	Procan tells if char is signed or unsigned
