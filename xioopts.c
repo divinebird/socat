@@ -2912,7 +2912,6 @@ int showleft(const struct opt *opts) {
    return 0;
 }
 
-
 /* determines the address group from mode_t */
 /* does not set GROUP_FD; cannot determine GROUP_TERMIOS ! */
 groups_t _groupbits(mode_t mode) {
@@ -4689,4 +4688,12 @@ int dumpopts(struct opt *opts)
 		++i;
 	}
 	return 0;
+}
+
+/* Better with type specific free function */
+void freeopts(
+	struct opt *opts)
+{
+   free(opts);
+   return;
 }
