@@ -60,6 +60,10 @@ Corrections:
 	now handled properly.
 	Test: UNIX_L_BIND
 
+	Removed unused bytes variable from gettimestamp(), corrected #elsif and
+	socks4 record length.
+	Thanks to clang-18 and gcc-13.
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
