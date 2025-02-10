@@ -81,6 +81,9 @@ Corrections:
 	On failure of getpwuid() (used in options su and su-d) now consider
 	errno.
 
+	When IP4 was completed deconfigured, UDP6-RECVFROM with range option
+	failed.
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.

@@ -326,6 +326,7 @@ int _xioopen_ipapp_prepare(
 
    return STAT_OK;
 }
+
 #endif /* _WITH_IP4 || _WITH_IP6 */
 
 
