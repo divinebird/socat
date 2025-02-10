@@ -78,6 +78,9 @@ Corrections:
 	DCCP_CONNECT_MAXCHILDREN OPENSSL_CONNECT_MAXCHILDREN
 	SOCKS4_MAXCHILDREN SOCKS5_CONNECT_MAXCHILDREN PROXY_CONNECT_MAXCHILDREN
 
+	On failure of getpwuid() (used in options su and su-d) now consider
+	errno.
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
