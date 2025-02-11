@@ -107,6 +107,9 @@ Features:
 
 	Procan tells if char is signed or unsigned
 
+	Socat now prints an info message when implicitely setting SO_REUSEADDR.
+	Thanks to Michael Renner for this suggestion.
+
 Building:
 	Disabling certain features during configure could break build process.
 
