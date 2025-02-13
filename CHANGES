@@ -110,6 +110,9 @@ Features:
 	Socat now prints an info message when implicitely setting SO_REUSEADDR.
 	Thanks to Michael Renner for this suggestion.
 
+	Added generic options setsockopt-socket and setsockopt-connected that
+	are applied after socket() or when connected.
+
 Building:
 	Disabling certain features during configure could break build process.
 
