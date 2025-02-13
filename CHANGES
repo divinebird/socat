@@ -158,6 +158,10 @@ Documentation:
 	Corrected lots of misspelling and typos.
 	Thanks to Mario de Weerd for reporting these issues.
 
+	Improved README file.
+
+	Better explained benefit of UDP-DATAGRAM address type.
+
 ####################### V 1.8.0.2:
 
 Security:
