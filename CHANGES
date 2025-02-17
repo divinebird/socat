@@ -142,6 +142,8 @@ Porting:
 
 	Fixes for FreeBSD-15 (DCCP)
 
+	Fix for compiling on Solaris-11
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.
