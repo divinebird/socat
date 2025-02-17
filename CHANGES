@@ -159,6 +159,8 @@ Testing:
 
 	Newer Linux distributions now deprecate usleep; replaced it in test.sh
 
+	UDPLITE4STREAM was trice, changed one of them to UDPLITE6STREAM.
+
 Documentation:
 	Removed obsolete CHANGES.ISO-8859-1 file.
 
@@ -1035,11 +1037,11 @@ Corrections:
 
 	Under certain conditions OpenSSL stream connections, in particular bulk
 	data transfer in unidirectional mode, failed during transfer or near
-	its with Connection reset by peer on receiver side.
+	its end with Connection reset by peer on receiver side.
 	This happened with Socat versions 1.7.3.3 to 1.7.4.0. Reasons were
 	lazy SSL shutdown handling on the sender side in combination with
 	SSL_MODE_AUTO_RETRY turned off.
-	Fix: After SSH_shutdown but before socket shutdown call SSL_read()
+	Fix: After SSL_shutdown() but before socket shutdown call SSL_read()
 	Test: OPENSSL_STREAM_TO_SERVER
 	Fixes Red Hat issue 1870279.
 
