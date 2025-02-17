@@ -288,6 +288,9 @@
 /* Define if you have the <linux/if_tun.h> header file.  */
 #undef HAVE_LINUX_IF_TUN_H
 
+/* Define if you have the <netinet/dccp.h> header file.  */
+#undef HAVE_NETINET_DCCP_H
+
 /* Define if you have the <linux/dccp.h> header file.  */
 #undef HAVE_LINUX_DCCP_H
 

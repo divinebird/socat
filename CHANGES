@@ -140,6 +140,8 @@ Porting:
 	OpenSSL-3 loudly deprecates some functions or macros, replace a first
 	bunch of them.
 
+	Fixes for FreeBSD-15 (DCCP)
+
 Testing:
 	test.sh produces file results.txt with columns of test numbers, names,
 	and results.

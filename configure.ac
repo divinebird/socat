@@ -409,21 +409,33 @@ AC_ARG_ENABLE(dccp, [  --disable-dccp           disable DCCP support],
 	       [AC_MSG_RESULT(yes);   WITH_DCCP=1 ])
 
 if test -n "$WITH_DCCP"; then
-AC_MSG_CHECKING(for IPPROTO_DCCP)
-AC_CACHE_VAL(sc_cv_define_ipproto_dccp,
-[AC_TRY_COMPILE([#include <sys/types.h>
-#include <netinet/in.h>],
-[IPPROTO_DCCP;],
-[sc_cv_define_ipproto_dccp=yes],
-[sc_cv_define_ipproto_dccp=no])])
-AC_MSG_RESULT($sc_cv_define_ipproto_dccp)
-if test $sc_cv_define_ipproto_dccp = yes; then
-   AC_DEFINE(WITH_DCCP)
+   AC_CHECK_HEADER(netinet/dccp.h,
+     AC_DEFINE(HAVE_NETINET_DCCP_H))
    AC_CHECK_HEADER(linux/dccp.h,
      AC_DEFINE(HAVE_LINUX_DCCP_H))
-else
-   AC_MSG_WARN([IPPROTO_DCCP undefined, disabling DCCP support])
 fi
+if test -n "$WITH_DCCP"; then
+   AC_MSG_CHECKING(for IPPROTO_DCCP)
+   AC_CACHE_VAL(sc_cv_define_ipproto_dccp,
+   [AC_TRY_COMPILE([#include <sys/types.h>
+   #include <netinet/in.h>],
+   [IPPROTO_DCCP;],
+   [sc_cv_define_ipproto_dccp=yes],
+   [sc_cv_define_ipproto_dccp=no; WITH_DCCP=])])
+   AC_MSG_RESULT($sc_cv_define_ipproto_dccp)
+fi
+if test -n "$WITH_DCCP"; then
+   AC_MSG_CHECKING(for SOCK_DCCP)
+   AC_CACHE_VAL(sc_cv_define_sock_dccp,
+   [AC_TRY_COMPILE([#include <sys/types.h>
+   #include <netinet/in.h>],
+   [SOCK_DCCP;],
+   [sc_cv_define_sock_dccp=yes],
+   [sc_cv_define_sock_dccp=no; WITH_DCCP=])])
+   AC_MSG_RESULT($sc_cv_define_sock_dccp)
+fi
+if test -n "$WITH_DCCP"; then
+   AC_DEFINE(WITH_DCCP)
 fi
 
 AC_MSG_CHECKING(whether to include vsock support)

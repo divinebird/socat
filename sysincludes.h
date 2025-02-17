@@ -150,6 +150,9 @@
 #if HAVE_LINUX_IF_TUN_H
 #include <linux/if_tun.h>
 #endif
+#if HAVE_NETINET_DCCP_H
+#include <netinet/dccp.h>
+#endif
 #if HAVE_LINUX_DCCP_H
 #include <linux/dccp.h>
 #endif
