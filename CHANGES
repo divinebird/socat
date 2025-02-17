@@ -87,6 +87,9 @@ Corrections:
 	Fixed preprocessor directives in macro invocation.
 	Thanks to Mario de Weerd for reporting this issue.
 
+	CONNECT addresses could use a wrong IPPROTO when getaddrinfo() does not
+	support the selected one (at least on Debian-4 with SCTP).
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
