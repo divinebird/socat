@@ -9,6 +9,7 @@ extern const struct addrdesc xioaddr_posixmq_bidir;
 extern const struct addrdesc xioaddr_posixmq_read;
 extern const struct addrdesc xioaddr_posixmq_receive;
 extern const struct addrdesc xioaddr_posixmq_send;
+extern const struct addrdesc xioaddr_posixmq_write;
 
 extern const struct optdesc opt_posixmq_maxmsg;
 extern const struct optdesc opt_posixmq_msgsize;
