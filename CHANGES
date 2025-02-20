@@ -90,6 +90,9 @@ Corrections:
 	CONNECT addresses could use a wrong IPPROTO when getaddrinfo() does not
 	support the selected one (at least on Debian-4 with SCTP).
 
+	socat -h (help) did not show option groups POSIXMQ, SCTP, DCCP, and
+	UDPLITE of addresses.
+
 Features:
 	POSIXMQ-RECV now takes option o-nonblock; this, in combination with -T,
 	makes it possible to terminate Socat in case the queue is empty.
