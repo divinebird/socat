@@ -131,6 +131,8 @@ Features:
 Building:
 	Disabling certain features during configure could break build process.
 
+	Again fixes a few disable problems.
+
 Porting:
 	Fix for old FreeBSD.
 

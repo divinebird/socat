@@ -2349,11 +2349,13 @@ int xiosock_reuseaddr(int fd, int ipproto, struct opt *opts)
 	}
 #endif /* WITH_TCP */
 	result = retropt_2integrals(opts, OPT_SO_REUSEADDR, &val, &notnull);
+#if WITH_TCP
 	if (ipproto == IPPROTO_TCP && result < 0) {
 		Info("Setting SO_REUSADDR on TCP listen socket implicitly");
 		val.u_int = 1;
 		notnull.u_bool = true;
 	}
+#endif /* WITH_TCP */
 	if (notnull.u_bool) {
 		if (Setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &val.u_int, sizeof(int))
 		    != 0) {
