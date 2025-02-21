@@ -70,7 +70,7 @@ Arch Linux: openssl       readline
 
 Get the tarball and extract it:
 	tar xzf socat.tar.gz
-	cd socat-1.8.0.2
+	cd socat-1.8.0.3
 	./configure
 	make
 	su

@@ -1,4 +1,6 @@
 ﻿
+####################### V 1.8.0.3:
+
 Security:
 	readline.sh has new option -lf <logfile> for stderr. If this option is
 	not given it logs to a file in . (cwd) only when . is not writable by
