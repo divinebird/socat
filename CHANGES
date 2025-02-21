@@ -1,7 +1,7 @@
 ﻿
 Security:
 	readline.sh has new option -lf <logfile> for stderr. If this option is
-	not given it logs to a file in . (cwd) only when it is not writable by
+	not given it logs to a file in . (cwd) only when . is not writable by
 	other users.
 
 Corrections:
@@ -171,6 +171,8 @@ Testing:
 	Newer Linux distributions now deprecate usleep; replaced it in test.sh
 
 	UDPLITE4STREAM was trice, changed one of them to UDPLITE6STREAM.
+
+	Catch problems caused by ISPs that filter *.dest-unreach.net records.
 
 Documentation:
 	Removed obsolete CHANGES.ISO-8859-1 file.
