@@ -20107,7 +20107,9 @@ PROXY   tcp  CONNECT 127.0.0.1:80 proxyport=\$PORT,crlf            TCP-L  crlf  
 # detto IP6
 
 
-# test combined 4_6/6_4 with retry and fork
+# Above test introduced with 1.8.0.3
+#==============================================================================
+# Below tests introduced later
 
 
 # end of common tests
