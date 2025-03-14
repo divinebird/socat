@@ -9,6 +9,7 @@
 
 #include "xio-termios.h"
 
+
 /****** TERMIOS addresses ******/
 #if _WITH_TERMIOS
 #if WITH_TERMIOS
@@ -269,10 +270,10 @@ const struct optdesc opt_vwerase  = { "vwerase","werase",OPT_VWERASE,  GROUP_TER
 const struct optdesc opt_vlnext   = { "vlnext", "lnext", OPT_VLNEXT,   GROUP_TERMIOS, PH_FD, TYPE_BYTE, OFUNC_TERMIOS_CHAR, VLNEXT };
 const struct optdesc opt_veol2    = { "veol2",  "eol2",  OPT_VEOL2,    GROUP_TERMIOS, PH_FD, TYPE_BYTE, OFUNC_TERMIOS_CHAR, VEOL2 };
 
-const struct optdesc opt_raw      = { "raw",    NULL,    OPT_RAW,      GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_SPEC };
-const struct optdesc opt_sane     = { "sane",   NULL,    OPT_SANE,     GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_SPEC };
-const struct optdesc opt_termios_cfmakeraw = { "termios-cfmakeraw", "cfmakeraw", OPT_TERMIOS_CFMAKERAW, GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_SPEC };
-const struct optdesc opt_termios_rawer     = { "termios-rawer",     "rawer",     OPT_TERMIOS_RAWER,     GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_SPEC };
+const struct optdesc opt_raw      = { "raw",    NULL,    OPT_RAW,      GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_COMB };
+const struct optdesc opt_sane     = { "sane",   NULL,    OPT_SANE,     GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_COMB };
+const struct optdesc opt_termios_cfmakeraw = { "termios-cfmakeraw", "cfmakeraw", OPT_TERMIOS_CFMAKERAW, GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_COMB };
+const struct optdesc opt_termios_rawer     = { "termios-rawer",     "rawer",     OPT_TERMIOS_RAWER,     GROUP_TERMIOS, PH_FD, TYPE_CONST, OFUNC_TERMIOS_COMB };
 
 #if HAVE_TERMIOS_ISPEED
 const struct optdesc opt_ispeed = { "ispeed", NULL, OPT_ISPEED, GROUP_TERMIOS, PH_FD, TYPE_UINT, OFUNC_TERMIOS_SPEED, 0/*in*/ };
@@ -477,7 +478,7 @@ int xiotermios_speed(int fd, int n, speed_t speed) {
 #  define XCASE 0
 #endif
 
-int xiotermios_spec(int fd, int optcode) {
+int xiotermios_flagscomb(int fd, int optcode) {
    if (!_xiotermios_doit) {
       if (Tcgetattr(fd, &_xiotermios_data.termarg) < 0) {
 	 Error3("tcgetattr(%d, %p): %s",
@@ -527,6 +528,7 @@ int xiotermios_spec(int fd, int optcode) {
       _xiotermios_data.termarg.c_lflag |= (ISIG|ICANON|IEXTEN|ECHO|ECHOE|ECHOK|ECHOCTL|ECHOKE);
       /*! "sets characters to their default values... - which? */
       break;
+
    case OPT_TERMIOS_CFMAKERAW:
 #if HAVE_CFMAKERAW
       cfmakeraw(&_xiotermios_data.termarg);
@@ -557,6 +559,19 @@ int xiotermios_flush(int fd) {
       _xiotermios_doit = false;
    }
    return 0;
+}
+
+int xiotermios_spec(
+	int fd,
+	struct opt *opt)
+{
+	switch (opt->desc->optcode) {
+	default:
+		Error1("xiotermios_spec(): Internal error: optcode %d not handled",
+		       opt->desc->optcode);
+		return -1;
+	}
+
 }
 
 #endif /* _WITH_TERMIOS */

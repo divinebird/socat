@@ -152,8 +152,9 @@ extern int xiotermios_setflags(int fd, int word, tcflag_t val);
 #ifdef HAVE_TERMIOS_ISPEED
 extern int xiotermios_speed(int fd, int n, speed_t speed);
 #endif
-extern int xiotermios_spec(int fd, int optcode);
+extern int xiotermios_flagscomb(int fd, int optcode);
 extern int xiotermios_flush(int fd);
+extern int xiotermios_spec(int fd, struct opt *opt);
 #endif /* _WITH_TERMIOS */
 
 #endif /* !defined(__xio_termios_h_included) */

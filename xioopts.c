@@ -4527,9 +4527,14 @@ static int applyopt(
 		break;
 #endif /* HAVE_TERMIOS_ISPEED */
 
-	case OFUNC_TERMIOS_SPEC:
-		rc = xiotermios_spec(fd, opt->desc->optcode);
+	case OFUNC_TERMIOS_COMB:
+		rc = xiotermios_flagscomb(fd, opt->desc->optcode);
 	   break;
+
+	case OFUNC_TERMIOS_SPEC:
+		rc = xiotermios_spec(fd, opt);
+	   break;
+
 #endif /* WITH_TERMIOS */
 
 #if WITH_STREAMS

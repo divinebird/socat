@@ -111,8 +111,9 @@ enum e_func {
    OFUNC_TERMIOS_VALUE,	/* a variable value: major..tcflag, minor..mask, arg3..shift */
    OFUNC_TERMIOS_CHAR,	/* a termios functional character: major..c_cc index */
    OFUNC_TERMIOS_SPEED,	/* termios c_ispeed etc on FreeBSD */
-   OFUNC_TERMIOS_SPEC,	/* termios combined modes */
    OFUNC_TERMIOS_SETFLAGS, 	/* set a complete tcflag_t in struct termios */
+   OFUNC_TERMIOS_COMB,	/* termios combined modes */
+   OFUNC_TERMIOS_SPEC,	/* termios specifically handles options */
    OFUNC_EXT,		/* with extended file descriptors only */
 #  define OFUNC_XIO OFUNC_EXT
    OFUNC_SPEC,		/* special, i.e. no generalizable function call */
