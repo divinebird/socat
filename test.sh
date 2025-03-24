@@ -389,18 +389,6 @@ esac
 [ "$DEFS" ] && echo "CAT=\"$CAT\"" >&2
 
 TRUE=$(type -p true)
-#E=-e	# Linux
-if   [ $(echo "x\c") = "x" ]; then E=""
-elif [ $(echo -e "x\c") = "x" ]; then E="-e"
-else
-    echo "cannot suppress trailing newline on echo" >&2
-    exit 1
-fi
-ECHO="echo $E"
-PRINTF="printf"
-
-GREP_E="grep -E"
-GREP_F="grep -F"
 
 # some OSes need special options
 case "$UNAME" in
@@ -927,7 +915,7 @@ childprocess () {
     SunOS)   l="$(ps -fade |grep "^........ ..... $(printf %5u $1)")" ;;
     DragonFly)l="$(ps -faje |grep "^[^ ][^ ]*[ ][ ]*..... $(printf %5u $1)")" ;;
     CYGWIN*)  l="$(ps -pafe |grep "^[^ ]*[ ][ ]*[^ ][^ ]*[ ][ ]*$1[ ]")" ;;
-    *)       l="$(ps -fade |grep "^[^ ][^ ]*[ ][ ]*[0-9][0-9]**[ ][ ]*$(printf %5u $1) ")" ;;    esac
+    *)       l="$(ps -fade |grep "^[^ ][^ ]*[ ][ ]*[0-9][0-9]*[ ][ ]*$(printf %5u $1) ")" ;;    esac
     if [ -z "$l" ]; then
 	return 1;
     fi
@@ -14422,7 +14410,7 @@ te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
 newport udp4
-CMD0="$TRACE $SOCAT $opts -U OPENSSL-DTLS-LISTEN:$PORT,pf=ip4,cert=testsrv.pem,verify=0 OPEN:$ti"
+CMD0="$TRACE $SOCAT $opts -U -t10 OPENSSL-DTLS-LISTEN:$PORT,pf=ip4,cert=testsrv.pem,verify=0 OPEN:$ti"
 CMD1="$TRACE $SOCAT $opts -u OPENSSL-DTLS-CONNECT:$LOCALHOST:$PORT,pf=ip4,cafile=testsrv.crt CREAT:$to"
 printf "test $F_n $TEST... " $N
 i=0; while [ $i -lt $((2*8192)) ]; do printf "%9u %9u %9u %9u %9u %9u %9u %9u %9u %9u\n" $i $i $i $i $i $i $i $i $i $i; let i+=100; done >$ti
@@ -15823,20 +15811,15 @@ TEST="$NAME: statistics on SIGUSR1"
 # Invoke Socat without option --statistics, transfer some date, send signal
 # USR1,and check the log file for the values
 if ! eval $NUMCOND; then :;
-elif ! $(type tee >/dev/null 2>&1); then
-    $PRINTF "test $F_n $TEST... ${YELLOW}tee not available${NORMAL}\n" $N
-    cant
-elif ! $(type pkill >/dev/null 2>&1); then
-    $PRINTF "test $F_n $TEST... ${YELLOW}pkill not available${NORMAL}\n" $N
-    cant
-elif ! F=$(testfeats STATS STDIO SYSTEM); then
-    $PRINTF "test $F_n $TEST... ${YELLOW}Feature $F not available in $SOCAT${NORMAL}\n" $N
-    cant
-elif ! A=$(testaddrs STDIO SYSTEM); then
-    $PRINTF "test $F_n $TEST... ${YELLOW}Address $A not available${NORMAL}\n" $N
-    cant
-elif ! o=$(testoptions pty cfmakeraw) >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}Option $o not available${NORMAL}\n" $N
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "tee pkill" \
+		  "STDIO SYSTEM STATS" \
+		  "STDIO SYSTEM" \
+		  "pty cfmakeraw" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
 else
 tf="$td/test$N.stdout"
@@ -15844,20 +15827,21 @@ te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
 CMD0="$TRACE $SOCAT $opts STDIO SYSTEM:'tee /dev/stdout 2>/dev/null',pty,cfmakeraw"
-TTY=$(tty |sed 's|/dev/||')
-CMD1="pkill -USR1 -t $TTY socat"
+T_TTY=
+if TTY=$(tty); then
+    T_TTY="-t $(echo $TTY |sed 's|/dev/||')"
+fi
+CMD1="pkill -USR1 $T_TTY -f \"$SOCAT\>.*\<STDIO SYSTEM:\""
 printf "test $F_n $TEST... " $N
 # On Fedora-41 pkill can be slow (eg.20ms)
 { echo "$da"; relsleep 20; } |eval "$CMD0" >"${tf}0" 2>"${te}0" &
 pid0=$!
-#date +'%Y-%m-%dT%H:%M:%S.%N' >>"${te}1"
 relsleep 2
-#date +'%Y-%m-%dT%H:%M:%S.%N' >>"${te}1"
-$CMD1 2>"${te}1"
+# echo CMD1="\"$CMD1\""
+eval "$CMD1" 2>"${te}1"
 relsleep 2
-#date +'%Y-%m-%dT%H:%M:%S.%N' >>"${te}1"
 wait
-pkill -t $TTY socat >>"${te}1"
+pkill -f $T_TTY "$SOCAT\>.*\<STDIO SYSTEM:\>" >>"${te}1"
 if [ "$(grep STATISTICS "${te}0" |wc -l)" -eq 2 ]; then
     $PRINTF "$OK\n"
     if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
@@ -18340,6 +18324,8 @@ case "$TESTS" in
 TEST="$NAME: test procan controlling terminal output"
 # Run procan and compare its controlling terminal output with tty (oops)"
 if ! eval $NUMCOND; then :
+elif ! tty >/dev/null 2>&1; then
+    $PRINTF "test $F_n $TEST... ${YELLOW}must run in tty${NORMAL}\n" $N
 elif ! cond=$(checkconds \
 		  "" \
 		  "" \
