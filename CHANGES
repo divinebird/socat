@@ -8,6 +8,8 @@ Testing:
 
 	Made test.sh work on Solaris with bad PATH
 
+	test.sh: AIX grep understands [[:blank:]] but not \< \>
+
 ####################### V 1.8.0.3:
 
 Security:

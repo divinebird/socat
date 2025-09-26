@@ -107,6 +107,27 @@ UNAME=`uname`
 UNAME_R=`uname -r`
 [ "$DEFS" ] && echo "UNAME_R=\"$UNAME_R\"" >&2
 
+if ! type pkill >/dev/null 2>&1; then
+    pkill () {
+	local FULL= PATT= SIG=
+	while [ "$1" ]; do
+	    case "X$1" in
+		X-f) FULL=-f ;;
+		X-t) shift ;;
+		X-[A-Z]*) SIG="$1" ;;
+		*) PATT="$1"; break ;;
+	    esac
+	    shift
+	done
+	case "$UNAME" in
+	    AIX)
+		kill $SIG $(ps -fade |grep "^[ ]*$USER .* .* $PATT" |sed "s/^[ ]*$USER \([1-9][0-9]*\) .*/\1/") ;;
+	    Darwin)
+		/usr/bin/pkill $SIG $FULL -u $(id -u) "$PATT"
+	esac
+    }
+fi
+
 #MICROS=100000
 case "X$val_t" in
     X*.???????*) S="${val_t%.*}"; uS="${val_t#*.}"; uS="${uS:0:6}" ;;
@@ -127,7 +148,6 @@ divide_uint_by_1000000 () {
 	echo 0.$f;
     fi
 }
-
 
 # output the value in seconds for n * val_t
 relsecs () {
@@ -157,7 +177,7 @@ if [ -z "$FILAN" ]; then if test -x ./filan; then FILAN="./filan"; elif ! type f
 
 if ! sleep 0.1 2>/dev/null; then
     sleep () {
-	$SOCAT -T "$1" PIPE PIPE
+	$SOCAT -d0 -T "$1" PIPE PIPE
     }
 fi
 
@@ -204,19 +224,22 @@ case $M8 in ???????*) T8=${M8%??????}.${M8: -6};; *) x=00000$M8; T8=0.${x: -6};;
 _MICROS=$((MICROS+999999)); SECONDs="${_MICROS%??????}"
 [ -z "$SECONDs" ] && SECONDs=0
 
-ADDPATH=/usr/xpg4/bin 	# Solaris
-#ADDPATH=/opt/csw/gnu 	# Solaris
-#ADDPATH=/opt/freeware/bin
-#ADDPATH=/usr/local/ssl/bin
-if [ -d "$ADDPATH" ]; then
-    if ! echo ":$PATH:" |grep ":$ADDPATH/*:" >/dev/null ||
-	    echo ":$PATH:" |grep ":/usr/bin/*:$ADDPATH/*:" >/dev/null ||
-	    echo ":$PATH:" |grep ":/usr/bin/*:.*:$ADDPATH/*:" >/dev/null
-    then
-	# make sure ADDPATH is there and before /usr/bin
-	PATH="$(echo ":$PATH:" |sed "s|:$ADDPATH/*:||g" |sed "s|:/usr/bin/*:|:$ADDPATH:/usr/bin:|" |sed -e 's/^://' -e 's/:$//')"
+addpath () {
+    local ADDPATH="$1"
+    if [ -d "$ADDPATH" ]; then
+	if ! echo ":$PATH:" |grep ":$ADDPATH/*:" >/dev/null ||
+		echo ":$PATH:" |grep ":/usr/bin/*:$ADDPATH/*:" >/dev/null ||
+		echo ":$PATH:" |grep ":/usr/bin/*:.*:$ADDPATH/*:" >/dev/null
+	then
+	    # make sure ADDPATH is there and before /usr/bin
+	    PATH="$(echo ":$PATH:" |sed "s|:$ADDPATH/*:||g" |sed "s|:/usr/bin/*:|:$ADDPATH:/usr/bin:|" |sed -e 's/^://' -e 's/:$//')"
+	fi
     fi
-fi
+}
+
+addpath /usr/xpg4/bin 		# Solaris
+#addpath /opt/csw/gnu 		# Solaris - not necessary
+addpath /opt/freeware/bin 	# AIX - sleep
 echo "PATH=$PATH" >&2
 
 PATH=$PATH:/sbin 	# RHEL6:ip
@@ -662,7 +685,7 @@ case "$TESTS" in
     # Test if help shows option types without inconsistency
     $ECHO "testing if help shows option types correctly...\c"
     TF="$TD/socat-hhh"
-    LINE="$($SOCAT -hhh |grep "^[[:space:]]*ip-add-source-membership\>")"
+    LINE="$($SOCAT -hhh |grep "^[[:space:]]*ip-add-source-membership[[:space:]]")"
     if [ -z "$LINE" ]; then
 	$ECHO $CANT
     else
@@ -681,7 +704,7 @@ case "$TESTS" in
     # Test if help shows option phases without inconsistency
     $ECHO "testing if help shows option phases correctly...\c"
     TF="$TD/socat-hhh"
-    LINE="$($SOCAT -hhh |grep "^[[:space:]]*dash\>")"
+    LINE="$($SOCAT -hhh |grep "^[[:space:]]*dash[[:space:]]")"
     if [ -z "$LINE" ]; then
 	$ECHO $CANT
     else
@@ -700,9 +723,9 @@ case "$TESTS" in
     # Test if help shows option groups without inconsistency
     $ECHO "testing if help shows option groups correctly...\c"
     TF="$TD/socat-hhh"
-    LINE="$($SOCAT -hhh |grep "^[[:space:]]*udplite-recv-cscov\>")"
+    LINE="$($SOCAT -hhh |grep "^[[:space:]]*udplite-recv-cscov[[:space:]]")"
     if [ -z "$LINE" ]; then
-	$ECHO $CANT
+	$ECHO $CANT 	# fall back to option:proxyport groups:HTTP !
     else
 	GROUP="$($ECHO "$LINE" |sed 's/^.*groups=\([^[:space:]][^[:space:]]*\).*/\1/')"
 	if [ "$GROUP" != "UDPLITE" ]; then
@@ -885,7 +908,7 @@ testaddrs () {
     local a A;
     for a in $@; do
 	A=$(echo "$a" |tr 'a-z' 'A-Z')
-	# the ::::: forces syntax errer and prevents the address from doing anything
+	# The ::::: forces syntax error and prevents the address from doing anything
 	if ! $SOCAT $A::::: /dev/null 2>&1 </dev/null |grep -q "E unknown device/address"; then
 	    shift
 	    continue
@@ -1321,9 +1344,9 @@ checkconds() {
     fi
 
     if [ "$progs" ]; then
-	for i in $progs; do
-	    if ! type  >/dev/null 2>&1; then
-		echo "Program $i not available"
+	for p in $progs; do
+	    if ! type $p >/dev/null 2>&1; then
+		echo "Program $p not available"
 		return 255
 	    fi
 	done
@@ -3709,11 +3732,18 @@ case "$TESTS" in
 *%$N%*|*%functions%*|*%pty%*|*%$NAME%*)
 TEST="$NAME: generation of pty for other processes"
 if ! eval $NUMCOND; then :;
-elif ! testfeats pty >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}PTY not available${NORMAL}\n" $N
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "PTY PIPE STDIO GOPEN" \
+		  "PTY PIPE - GOPEN" \
+		  "link $(echo $PTYOPTS,$PTYOPTS2, |sed -e 's/=[^,]*,/ /g' -e 's/,/ /g')" \
+		  "tcp4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
 else
-tt="$td/pty$N"
+tt="$td/test$N.pty"
 tf="$td/test$N.stdout"
 te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
@@ -3732,15 +3762,18 @@ wait $pid2
 if ! echo "$da" |diff - "$tf" >"$tdiff"; then
     $PRINTF "$FAILED: $TRACE $SOCAT:\n"
     echo "$CMD1 &"
-    sleep 1
-    echo "$CMD2"
-    cat "${te}1"
-    cat "${te}2"
+    cat "${te}1" >&2
+    echo "$CMD2 &"
+    cat "${te}2" >&2
+    echo "// diff:"
     cat "$tdiff"
     failed
 else
    $PRINTF "$OK\n"
-   if [ -n "$debug" ]; then cat "${te}1" "${te}2"; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD2 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}2" >&2; fi
    ok
 fi
 kill $pid 2>/dev/null; wait
@@ -6801,7 +6834,7 @@ testecho "$N" "$NAME" "$TEST" "" "exec:$CAT,pipes,stderr" "$opts"
 opts="$SAVE_opts"
 esac
 N=$((N+1))
-#TTY=$(tty); ps -fade |grep "${TTY#/*/}\>" >/tmp/ps.out
+#TTY=$(tty); ps -fade |grep "${TTY#/*/}[[:space:]]" >/tmp/ps.out
 
 
 NAME=SIMPLEPARSE
@@ -9788,9 +9821,9 @@ echo "$da1" |$CMD1 >"${tf}1" 2>"${te}1"	# this should fail
 rc1=$?
 waitudp4port $tp 1
 if [ "$SS" ]; then
-   nsocks="$($SS -anu |grep ":$PORT\>" |wc -l)"
+   nsocks="$($SS -anu |grep ":$PORT[[:space:]]" |wc -l)"
 else
-   nsocks="$(netstat -an |grep "^udp.*[:.]$PORT\>" |wc -l)"
+   nsocks="$(netstat -an |grep "^udp.*[:.]$PORT[[:space:]]" |wc -l)"
 fi
 kill $pid1 2>/dev/null; wait
 if [ $rc1 -ne 0 ]; then
@@ -13055,7 +13088,7 @@ if ! eval $NUMCOND; then :;
 elif ! testfeats openssl >/dev/null; then
     $PRINTF "test $F_n $TEST... ${YELLOW}OPENSSL not available${NORMAL}\n" $N
     cant
-elif ! openssl ciphers |grep -q '\<ECDHE\>'; then
+elif ! openssl ciphers |grep -q '[:-]ECDHE[:-]'; then
     $PRINTF "test $F_n $TEST... ${YELLOW}openssl: cipher ECDHE not available${NORMAL}\n" $N
     cant
 else
@@ -15419,16 +15452,19 @@ tf="$td/test$N.stdout"
 te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
-CMD0="$TRACE $SOCAT $opts -t $(reltime 30) $PROTO-RECVFROM:$tsl,fork,so-rcvtimeo=1 SYSTEM:'read t x; sleep \$t; echo \\\"\$x\\\" >>'\"$tf\""
+#CMD0="$TRACE $SOCAT $opts -t $(reltime 30) $PROTO-RECVFROM:$tsl,fork,so-rcvtimeo=1 SYSTEM:'read t x; sleep \$t; echo \\\"\$x\\\" >>'\"$tf\""
+CMD0="$TRACE $SOCAT $opts -t $(reltime 30) $PROTO-RECVFROM:$tsl,fork,so-rcvtimeo=1 SYSTEM:'read t x; relsleep \$t; echo \\\"\$x\\\" >>'\"$tf\""
 CMD1="$TRACE $SOCAT $opts -t $(reltime 30) - $PROTO-SENDTO:$tsc"
 printf "test $F_n $TEST... " $N
 eval $CMD0 </dev/null 2>"${te}0" &
 pid0=$!
 wait${proto}port $tsl 1
-echo "$(reltime 20) $da 1" |$CMD1 >"${tf}1" 2>"${te}1" &
+#echo "$(reltime 20) $da 1" |$CMD1 >"${tf}1" 2>"${te}1" &
+echo "20 $da 1" |$CMD1 >"${tf}1" 2>"${te}1" &
 pid1=$!
 relsleep 10
-echo "$(reltime 0) $da 2" |$CMD1 >"${tf}2" 2>"${te}2" &
+#echo "$(reltime 0) $da 2" |$CMD1 >"${tf}2" 2>"${te}2" &
+echo "0 $da 2" |$CMD1 >"${tf}2" 2>"${te}2" &
 pid2=$!
 relsleep 20
 cpids="$(childpids $pid0 </dev/null)"
@@ -15440,7 +15476,7 @@ if $ECHO "$da 2\n$da 1" |diff -u - $tf >$tdiff; then
     if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
     if [ "$VERBOSE" ]; then echo "$CMD1"; fi
     if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
-    if [ "$VERBOSE" ]; then echo "$CMD2"; fi
+    if [ "$VERBOSE" ]; then echo "$CMD1"; fi
     if [ "$DEBUG" ];   then cat "${te}2" >&2; fi
     ok
 else
@@ -15449,9 +15485,9 @@ else
     cat "${te}0" >&2
     echo "$CMD1"
     cat "${te}1" >&2
-    echo "$CMD2"
+    echo "$CMD1"
     cat "${te}2" >&2
-    echo "diff:" >&2
+    echo "// diff:" >&2
     cat "$tdiff" >&2
     failed
 fi
@@ -15474,7 +15510,7 @@ TEST="$NAME: Option -S can turn off logging of SIGTERM"
 # Start Socat with option -S 0x0000, kill it with SIGTERM
 # When no logging entry regarding this signal is there, the test succeeded
 if ! eval $NUMCOND; then :;
-elif ! $SOCAT -h | grep -e " -S\>" >/dev/null; then
+elif ! $SOCAT -h | grep -e " -S[[:space:]<]" >/dev/null; then
     $PRINTF "test $F_n $TEST... ${YELLOW}Option -S not available${NORMAL}\n" $N
     cant
 elif ! F=$(testfeats PIPE); then
@@ -15521,7 +15557,7 @@ TEST="$NAME: Option -S can turn on logging of signal 31"
 # Start Socat with option -S 0x80000000, kill it with -31
 # When a logging entry regarding this signal is there, the test succeeded
 if ! eval $NUMCOND; then :;
-elif ! $SOCAT -h | grep -e " -S\>" >/dev/null; then
+elif ! $SOCAT -h | grep -e " -S[[:space:]<]" >/dev/null; then
     $PRINTF "test $F_n $TEST... ${YELLOW}Option -S not available${NORMAL}\n" $N
     cant
 elif ! F=$(testfeats PIPE); then
@@ -15802,7 +15838,8 @@ tf="$td/test$N.stdout"
 te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
-CMD0="$TRACE $SOCAT $opts --statistics STDIO SYSTEM:'tee /dev/stdout',pty,cfmakeraw"
+#CMD0="$TRACE $SOCAT $opts --statistics STDIO SYSTEM:'tee /dev/stdout',pty,cfmakeraw"
+CMD0="$TRACE $SOCAT $opts --statistics STDIO PIPE"
 printf "test $F_n $TEST... " $N
 echo "$da" |eval "$CMD0" >"${tf}0" 2>"${te}0"
 rc0=$?
@@ -15839,7 +15876,7 @@ if ! eval $NUMCOND; then :;
 elif ! cond=$(checkconds \
 		  "" \
 		  "" \
-		  "tee pkill" \
+		  "tee" \
 		  "STDIO SYSTEM STATS" \
 		  "STDIO SYSTEM" \
 		  "pty cfmakeraw" \
@@ -15851,22 +15888,27 @@ tf="$td/test$N.stdout"
 te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
-CMD0="$TRACE $SOCAT $opts STDIO SYSTEM:'tee /dev/stdout 2>/dev/null',pty,cfmakeraw"
+#CMD0="$TRACE $SOCAT $opts STDIO SYSTEM:'tee /dev/stdout 2>/dev/null'
+CMD0="$TRACE $SOCAT $opts STDIO PIPE"
 T_TTY=
 if TTY=$(tty); then
     T_TTY="-t $(echo $TTY |sed 's|/dev/||')"
 fi
-CMD1="pkill -USR1 $T_TTY -f \"$SOCAT\>.*\<STDIO SYSTEM:\""
+#CMD1="pkill -USR1 $T_TTY -f \"$SOCAT\>.*\<STDIO SYSTEM:\""
+CMD1="pkill -USR1 $T_TTY -f \"$SOCAT .* STDIO PIPE\""
 printf "test $F_n $TEST... " $N
 # On Fedora-41 pkill can be slow (eg.20ms)
 { echo "$da"; relsleep 20; } |eval "$CMD0" >"${tf}0" 2>"${te}0" &
 pid0=$!
 relsleep 2
-# echo CMD1="\"$CMD1\""
+#date +'%Y-%m-%dT%H:%M:%S.%N'
+#pgrep $T_TTY -f "$SOCAT\>.*\<STDIO PIPE\>"
 eval "$CMD1" 2>"${te}1"
+#date +'%Y-%m-%dT%H:%M:%S.%N'
 relsleep 2
+pkill -f $T_TTY "$SOCAT\>.*\<STDIO PIPE\>" 2>/dev/null
+kill -$pid0 2>/dev/null
 wait
-pkill -f $T_TTY "$SOCAT\>.*\<STDIO SYSTEM:\>" >>"${te}1"
 if [ "$(grep STATISTICS "${te}0" |wc -l)" -eq 2 ]; then
     $PRINTF "$OK\n"
     if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
