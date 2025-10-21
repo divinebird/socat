@@ -12,6 +12,10 @@ Testing:
 
 	Fixed some testing issues for MacOSX
 
+	Improved test.sh for systems without ping, without /etc/services, with
+	empty $USER
+	Proposed by Maxim Cournoyer for GNU Guix
+
 ####################### V 1.8.0.3:
 
 Security:

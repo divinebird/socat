@@ -399,11 +399,21 @@ cat >relsleep <<-'EOF'
 EOF
 chmod a+x relsleep
 
-if type ping6 >/dev/null 2>&1; then
-    PING6=ping6
+if type ping >/dev/null 2>&1; then
+    PING="ping"
 else
-    PING6="ping -6"
+    PING="true"
 fi
+[ "$DEFS" ] && echo "PING=\"$PING\""
+
+if type ping6 >/dev/null 2>&1; then
+    PING6="ping6"
+elif type ping >/dev/null 2>&1; then
+    PING6="$PING -6"
+else
+    PING6="true"
+fi
+[ "$DEFS" ] && echo "PING6=\"$PING6\""
 
 F_n="%3d"	# format string for test numbers
 export LC_ALL=C	# for timestamps format...
@@ -588,12 +598,12 @@ case "$TERM" in
 vt100|vt320|linux|xterm|cons25|dtterm|aixterm|sun-color|xterm-color|xterm-256color|screen)
 	# there are different behaviours of printf (and echo)
 	# on some systems, echo behaves different than printf...
-	if [ "$($PRINTF "\0101")" = "A" ]; then
+	if [ "$($PRINTF "\0101")" = "A" ]; then		# bash2
 		RED="\0033[31m"
 		GREEN="\0033[32m"
 		YELLOW="\0033[33m"
 		NORMAL="\0033[39m"
-	else 	# "\101"
+	else 	# "\101" 	bash3..
 		RED="\033[31m"
 		GREEN="\033[32m"
 		YELLOW="\033[33m"
@@ -1046,18 +1056,21 @@ runsip4 () {
     CYGWIN*) l=$(ipconfig |grep IPv4);;
     *)     l=$($IFCONFIG -a |grep ' ::1[^:0-9A-Fa-f]') ;;
     esac
-    [ -z "$l" ] && return 1
-    # existence of interface might not suffice, check for routeability:
-    case "$UNAME" in
-    Darwin) ping -c 1 127.0.0.1 >/dev/null 2>&1; l="$?" ;;
-    Linux)  ping -c 1 127.0.0.1 >/dev/null 2>&1; l="$?" ;;
-    *) if [ -n "$l" ]; then l=0; else l=1; fi ;;
-    esac
-    HAVENOT_IP4=$l
-    if [ "$HAVENOT_IP4" -ne 0 ]; then
+    if [ "$l" ]; then
+	# existence of interface might not suffice, check for routeability:
+	case "$UNAME" in
+	    Darwin) $PING -c 1 127.0.0.1 >/dev/null 2>&1; l="$?" ;;
+	    Linux)  $PING -c 1 127.0.0.1 >/dev/null 2>&1; l="$?" ;;
+	    *) if [ -n "$l" ]; then l=0; else l=1; fi ;;
+	esac
+	HAVENOT_IP4=$l
+    else
+	HAVENOT_IP4=1
+    fi
+    if [ "$HAVENOT_IP4" != 0 ]; then
 	echo IP4
     fi
-    return $l;
+    return "$HAVENOT_IP4";
 }
 
 unset HAVENOT_IP6
@@ -1080,15 +1093,18 @@ runsip6 () {
     CYGWIN*) l=$(ipconfig |grep IPv6);;
     *)     l=$($IFCONFIG -a |grep ' ::1[^:0-9A-Fa-f]') ;;
     esac
-    [ -z "$l" ] && return 1
-    # existence of interface might not suffice, check for routeability:
-    case "$UNAME" in
-    Darwin) $PING6 -c 1 ::1 >/dev/null 2>&1; l="$?" ;;
-    Linux)  $PING6 -c 1 ::1 >/dev/null 2>&1; l="$?" ;;
-    *) if [ -n "$l" ]; then l=0; else l=1; fi ;;
-    esac
-    HAVENOT_IP6=$l
-    if [ "$HAVENOT_IP6" -ne 0 ]; then
+    if [ "$l" ]; then
+	# existence of interface might not suffice, check for routeability:
+	case "$UNAME" in
+	    Darwin) $PING6 -c 1 ::1 >/dev/null 2>&1; l="$?" ;;
+	    Linux)  $PING6 -c 1 ::1 >/dev/null 2>&1; l="$?" ;;
+	    *) if [ -n "$l" ]; then l=0; else l=1; fi ;;
+	esac
+	HAVENOT_IP6=$l
+    else
+	HAVENOT_IP6=1
+    fi
+    if [ "$HAVENOT_IP6" != 0 ]; then
 	echo IP6
     fi
     return "$HAVENOT_IP6"
@@ -2105,7 +2121,7 @@ esac
 HAVEDNS=1
 if [ "$INTERNET" ]; then
     # No "-s 24" on Solaris
-    if ! ping -c 1 "9.9.9.9" >/dev/null 2>&1; then
+    if ! $PING -c 1 "9.9.9.9" >/dev/null 2>&1; then
 	echo "$0: Option --internet but no connectivity" >&2
 	HAVEDNS=
     elif type nslookup >/dev/null 2>&1; then
@@ -9436,6 +9452,15 @@ esac
 N=$((N+1))
 
 
+if test -f /etc/services; then
+    ETC_SERVICES=/etc/services
+elif test -f /usr/etc/services; then 	# OpenSUSE
+    ETC_SERVICES=/usr/etc/services
+else
+    ETC_SERVICES=
+fi
+[ "$DEFS" ] && echo "ETC_SERVICES=\"$ETC_SERVICES\"" >&2
+
 # test if service name resolution works; this was buggy in 1.5 and 1.6.0.0
 NAME=TCP4SERVICE
 case "$TESTS" in
@@ -9444,12 +9469,16 @@ TEST="$NAME: echo via connection to TCP V4 socket"
 # select a tcp entry from /etc/services, have a server listen on the port 
 # number and connect using the service name; with the bug, connection will to a
 # wrong port
-if ! eval $NUMCOND; then :; else
+if ! eval $NUMCOND; then :;
+elif [ -z "$ETC_SERVICES" ]; then
+    $PRINTF "test $F_n $TEST... ${YELLOW}services file not found${NORMAL}\n" $N
+    cant
+else
 tf="$td/test$N.stdout"
 te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 # find a service entry we do not need root for (>=1024; here >=1100 for ease)
-SERVENT="$(grep '^[a-z][a-z]*[^!-~][^!-~]*[1-9][1-9][0-9][0-9]/tcp' /etc/services |head -n 1)"
+SERVENT="$(grep '^[a-z][a-z]*[^!-~][^!-~]*[1-9][1-9][0-9][0-9]/tcp' $ETC_SERVICES |head -n 1)"
 SERVICE="$(echo $SERVENT |cut -d' ' -f1)"
 _PORT="$PORT"
 PORT="$(echo $SERVENT |sed 's/.* \([1-9][0-9]*\).*/\1/')"
@@ -14656,8 +14685,18 @@ TEST="$NAME: Is the fs related user option on ABSTRACT socket applied to FD"
 # Apply the user option to an abstract socket; check if this produces an error.
 # No error should occur
 if ! eval $NUMCOND; then :;
-elif [ "$UNAME" != Linux ]; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}only on Linux${NORMAL}\n" $N
+elif ! cond=$(checkconds \
+		  "Linux" \
+		  "" \
+		  "" \
+		  "ABSTRACT_UNIXSOCKET LISTEN FILE" \
+		  "ABSTRACT-LISTEN FILE" \
+		  "accept-timeout user" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+elif [ -z "$USER" ]; then
+    $PRINTF "test $F_n $TEST... ${YELLOW}\$USER not set${NORMAL}\n" $N
     cant
 else
 tf="$td/test$N.stdout"
@@ -15882,8 +15921,8 @@ elif ! cond=$(checkconds \
 		  "" \
 		  "" \
 		  "tee" \
-		  "STDIO SHELL STATS" \
-		  "STDIO SHELL" \
+		  "STDIO SYSTEM STATS PIPE" \
+		  "STDIO SYSTEM PIPE" \
 		  "" \
 		  "" ); then
     $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
@@ -18518,7 +18557,7 @@ elif ! cond=$(checkconds \
 		  "" \
 		  "IP4 TCP LISTEN OPENSSL STDIO PTY" \
 		  "TCP4-LISTEN SOCKETPAIR STDIN STDOUT TCP4 SSL SSL-L" \
-		  "so-reuseaddr" \
+		  "link cert verify cafile commonname cfmakeraw" \
 		  "tcp4" ); then
     $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
