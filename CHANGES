@@ -6,6 +6,8 @@ Testing:
 
 	test.sh: Many corrections.
 
+	Made test.sh work on Solaris with bad PATH
+
 ####################### V 1.8.0.3:
 
 Security:

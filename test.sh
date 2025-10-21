@@ -204,9 +204,21 @@ case $M8 in ???????*) T8=${M8%??????}.${M8: -6};; *) x=00000$M8; T8=0.${x: -6};;
 _MICROS=$((MICROS+999999)); SECONDs="${_MICROS%??????}"
 [ -z "$SECONDs" ] && SECONDs=0
 
+ADDPATH=/usr/xpg4/bin 	# Solaris
+#ADDPATH=/opt/csw/gnu 	# Solaris
+#ADDPATH=/opt/freeware/bin
+#ADDPATH=/usr/local/ssl/bin
+if [ -d "$ADDPATH" ]; then
+    if ! echo ":$PATH:" |grep ":$ADDPATH/*:" >/dev/null ||
+	    echo ":$PATH:" |grep ":/usr/bin/*:$ADDPATH/*:" >/dev/null ||
+	    echo ":$PATH:" |grep ":/usr/bin/*:.*:$ADDPATH/*:" >/dev/null
+    then
+	# make sure ADDPATH is there and before /usr/bin
+	PATH="$(echo ":$PATH:" |sed "s|:$ADDPATH/*:||g" |sed "s|:/usr/bin/*:|:$ADDPATH:/usr/bin:|" |sed -e 's/^://' -e 's/:$//')"
+    fi
+fi
+echo "PATH=$PATH" >&2
 
-#PATH=$PATH:/opt/freeware/bin
-#PATH=$PATH:/usr/local/ssl/bin
 PATH=$PATH:/sbin 	# RHEL6:ip
 case "$0" in
     */*) PATH="${0%/*}:$PATH"
