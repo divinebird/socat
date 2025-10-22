@@ -138,6 +138,7 @@ MICROS=${S}${uS}
 MICROS=${MICROS##0000}; MICROS=${MICROS##00}; MICROS=${MICROS##0}
 # changed below again
 
+# returns float number in string
 divide_uint_by_1000000 () {
     x=$1
     if [ ${#x} -ge 7 ]; then
@@ -3975,20 +3976,23 @@ esac
 N=$((N+1))
 
 
+# Test OPENSSL client with TCP4 to openssl s_server
 NAME=OPENSSL_TCP4
 case "$TESTS" in
 *%$N%*|*%functions%*|*%openssl%*|*%tcp%*|*%tcp4%*|*%ip4%*|*%$NAME%*)
 TEST="$NAME: openssl connect"
 if ! eval $NUMCOND; then :;
-elif ! testfeats openssl >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}OPENSSL not available${NORMAL}\n" $N
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "openssl" \
+		  "EXEC PIPE STDIO OPENSSL" \
+		  "EXEC PIPE STDIO OPENSSL" \
+		  "pf verify $SOCAT_EGD" \
+		  "tcp4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
-elif ! type openssl >/dev/null 2>&1; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}openssl executable not available${NORMAL}\n" $N
-    cant
-elif ! testfeats tcp ip4 >/dev/null || ! runsip4 >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}TCP/IPv4 not available${NORMAL}\n" $N
-    cant
+
 else
 gentestcert testsrv
 tf="$td/test$N.stdout"
@@ -3997,30 +4001,43 @@ tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
 newport tcp4 	# provide free port number in $PORT
 init_openssl_s_server
-CMD2="$TRACE $SOCAT $opts exec:'openssl s_server $OPENSSL_S_SERVER_4 -accept "$PORT" -quiet -cert testsrv.pem' pipe"
-CMD="$TRACE $SOCAT $opts - openssl:$LOCALHOST:$PORT,pf=ip4,verify=0,$SOCAT_EGD"
-printf "test $F_n $TEST... " $N
-eval "$CMD2 2>\"${te}1\" &"
-pid=$!	# background process id
-# this might timeout when openssl opens tcp46 port like " :::$PORT"
-waittcp4port $PORT
-#echo "$da" |$CMD >$tf 2>"${te}2"
-#note: with about OpenSSL 1.1 s_server lost the half close feature, thus:
-(echo "$da"; sleep 0.1) |$CMD >$tf 2>"${te}2"
-if ! echo "$da" |diff - "$tf" >"$tdiff"; then
-    $PRINTF "$FAILED: $TRACE $SOCAT:\n"
-    echo "$CMD2 &"
-    echo "$CMD"
-    cat "${te}1"
-    cat "${te}2"
-    cat "$tdiff"
-    failed
-else
-   $PRINTF "$OK\n"
-   if [ -n "$debug" ]; then cat "${te}1" "${te}2"; fi
-   ok
-fi
-kill $pid 2>/dev/null; wait
+    CMD0="$TRACE $SOCAT $opts EXEC:'openssl s_server $OPENSSL_S_SERVER_4 -accept "$PORT" -quiet -cert testsrv.pem' PIPE"
+    CMD1="$TRACE $SOCAT $opts - OPENSSL:$LOCALHOST:$PORT,pf=ip4,verify=0,$SOCAT_EGD"
+    printf "test $F_n $TEST... " $N
+    eval "$CMD0 2>\"${te}0\" &"
+    pid0=$!	# background process id
+    # this might timeout when openssl opens tcp46 port like " :::$PORT"
+    waittcp4port $PORT
+    #echo "$da" |$CMD1 >$tf 2>"${te}1"
+    #note: with about OpenSSL 1.1 s_server lost the half close feature, thus:
+    (echo "$da"; relsleep 10) |$CMD1 >$tf 2>"${te}1"
+    rc1=$?
+    kill $pid0 2>/dev/null; wait
+    if [ "$rc1" -ne 0 ]; then
+	$PRINTF "$FAILED (rc1=$rc1)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	failed
+    elif ! echo "$da" |diff - "$tf" >"$tdiff"; then
+	$PRINTF "$FAILED (diff):\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	// diff: >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	ok
+    fi
+    kill $pid 2>/dev/null; wait
 fi ;; # NUMCOND, feats
 esac
 N=$((N+1))
@@ -16741,17 +16758,15 @@ TEST="$NAME: Internal socketpair keeps packet boundaries"
 # server some data will be lost. If the original data is received, the test
 # succeeded.
 if ! eval $NUMCOND; then :;
-elif ! F=$(testfeats STDIO IP4 UDP SOCKETPAIR); then
-    $PRINTF "test $F_n $TEST... ${YELLOW}Feature $F not available in $SOCAT${NORMAL}\n" $N
-    cant
-elif ! A=$(testaddrs - STDIO UDP4-DATAGRAM SOCKETPAIR); then
-    $PRINTF "test $F_n $TEST... ${YELLOW}Address $A not available in $SOCAT${NORMAL}\n" $N
-    cant
-elif ! o=$(testoptions bind socktype ) >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}Option $o not available in $SOCAT${NORMAL}\n" $N
-    cant
-elif ! runsip4 >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}IPv4 not available${NORMAL}\n" $N
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "STDIO IP4 UDP SOCKETPAIR" \
+		  "STDIO UDP4-DATAGRAM SOCKETPAIR" \
+		  "bind socktype" \
+		  "udp4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
 else
 tf="$td/test$N.stdout"
@@ -16760,10 +16775,11 @@ tdiff="$td/test$N.diff"
 newport udp; ts1p=$PORT
 newport udp; ts2p=$PORT
 da="test$N $(date) $RANDOM"
-CMD1="$TRACE $SOCAT $opts -T 0.2 UDP4-DATAGRAM:$LOCALHOST:$ts2p,bind=$LOCALHOST:$ts1p SOCKETPAIR,socktype=$SOCK_DGRAM"
-CMD2="$TRACE $SOCAT $opts -b 24 -t 0.2 -T 0.3 - UDP4-DATAGRAM:$LOCALHOST:$ts1p,bind=$LOCALHOST:$ts2p"
+CMD1="$TRACE $SOCAT $opts -t $(reltime 2) -T $(reltime 5) UDP4-DATAGRAM:$LOCALHOST:$ts2p,bind=$LOCALHOST:$ts1p SOCKETPAIR,socktype=$SOCK_DGRAM"
+CMD2="$TRACE $SOCAT $opts -b 24 -t 1 -T $(reltime 3) - UDP4-DATAGRAM:$LOCALHOST:$ts1p,bind=$LOCALHOST:$ts2p"
 printf "test $F_n $TEST... " $N
-export SOCAT_TRANSFER_WAIT=0.2
+#export SOCAT_TRANSFER_WAIT=$(reltime 2)
+export SOCAT_TRANSFER_WAIT=1 	# unsigned int!
 $CMD1 2>"${te}1" &
 pid1="$!"
 unset SOCAT_TRANSFER_WAIT
@@ -16778,6 +16794,13 @@ if [ "$rc2" -ne 0 ]; then
     echo "$CMD2"
     cat "${te}2" >&2
     failed
+elif ! test "$tf"; then
+    $PRINTF "$CANT\n"
+    echo "$CMD1 &"
+    cat "${te}1" >&2
+    echo "$CMD2"
+    cat "${te}2" >&2
+    cant
 elif ! echo "$da" |diff - "$tf" >"$tdiff"; then
     $PRINTF "$FAILED\n"
     echo "$CMD1 &"
@@ -16998,7 +17021,7 @@ case "$TESTS" in
 *%$N%*|*%functions%*|*%fork%*|*%maxchildren%*|*%socket%*|*%posixmq%*|*%$NAME%*)
 TEST="$NAME: POSIX-MQ RECV with fork,max-children"
 # Start a POSIX-MQ receiver with fork that creates a POSIX-MQ and stores its
-# output via sub processes that sleep after writing.
+# output to a file via sub processes that sleep after writing.
 # Run a client/sender that sends message 1;
 # run a client/sender that sends message 2;
 # run a client/sender that sends message 4, has to wait;

@@ -16,6 +16,8 @@ Testing:
 	empty $USER
 	Proposed by Maxim Cournoyer for GNU Guix
 
+	More minor corrections of test.sh
+
 ####################### V 1.8.0.3:
 
 Security:
