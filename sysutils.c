@@ -356,7 +356,10 @@ int sockaddr_vm_parse(struct sockaddr_vm *sa, const char *cid_str,
                       const char *port_str)
 {
    char *garbage = NULL;
-   if (!cid_str) {
+   memset(sa, 0, sizeof(*sa));
+   sa->svm_family = AF_VSOCK;
+
+   if (!cid_str || !cid_str[0]) {
       sa->svm_cid = VMADDR_CID_ANY;
    } else {
       sa->svm_cid = strtoul(cid_str, &garbage, 0);

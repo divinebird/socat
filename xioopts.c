@@ -3341,23 +3341,32 @@ int retropt_bind(struct opt *opts,
 	 }
       }
 
+      if (0) { 	/* for canonical reasons */
+	 ;
 #  if WITH_IP4 || WITH_IP6
-      /* Set AI_PASSIVE, except when it is explicitly disabled */
-      ai_flags2[0] = ai_flags[0];
-      ai_flags2[1] = ai_flags[1];
-      if (!(ai_flags2[1] & AI_PASSIVE))
-	 ai_flags2[0] |= AI_PASSIVE;
+      } else if (af == AF_INET || af == AF_INET6) {
+       /* Set AI_PASSIVE, except when it is explicitly disabled */
+       ai_flags2[0] = ai_flags[0];
+       ai_flags2[1] = ai_flags[1];
+       if (!(ai_flags2[1] & AI_PASSIVE))
+	  ai_flags2[0] |= AI_PASSIVE;
 
-      if ((result =
-	   xioresolve(hostname[0]!='\0'?hostname:NULL, portp,
-		      af, socktype, ipproto,
-		      (union sockaddr_union *)sa, salen, ai_flags2))
-	  != STAT_OK) {
-	 Error("error resolving bind option");
-	 return STAT_NORETRY;
-      }
-/*#  else */
+       if ((result =
+	      xioresolve(hostname[0]!='\0'?hostname:NULL, portp,
+			 af, socktype, ipproto,
+			 (union sockaddr_union *)sa, salen, ai_flags2))
+	     != STAT_OK) {
+	    Error("error resolving bind option");
+	    return STAT_NORETRY;
+       }
 #  endif /* WITH_IP4 || WITH_IP6 */
+#  if WITH_VSOCK
+     } else if (af == AF_VSOCK) {
+	 result = xioopt_vsock_bind((struct sockaddr_vm *)sa, hostname, bindp+1);
+	 if (result != STAT_OK)
+	    return result;
+#  endif /* WITH_VSOCK */
+     }
       break;
 #endif /* WITH_IP4 || WITH_IP6 || WITH_VSOCK */
 

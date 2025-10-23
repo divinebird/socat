@@ -462,7 +462,7 @@ int _xiogetaddrinfo(const char *node, const char *service,
    bool restore_proto = false;
    int error_num;
 
-   Debug8("_xiogetaddrinfo(node=\"%s\", service=\"%s\", family=%d, socktype=%d, protoco=%d, ai_flags={0x%04x/0x%04x} }, res=%p",
+   Debug8("_xiogetaddrinfo(node=\"%s\", service=\"%s\", family=%d, socktype=%d, protocol=%d, ai_flags={0x%04x/0x%04x} }, res=%p",
 	  node?node:"NULL", service?service:"NULL", family, socktype, protocol,
 	  ai_flags?ai_flags[0]:0, ai_flags?ai_flags[1]:0, res);
    if (service && service[0]=='\0') {

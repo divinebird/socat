@@ -36,6 +36,9 @@ Corrections:
 	When CREATE is used in read-only context it now refuses to truncate or
 	create file.
 
+	Fixed bind option with VSOCK: do not try to resolve vsock id
+	(regression after 1.8.0.0).
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
