@@ -39,6 +39,9 @@ Corrections:
 	Fixed bind option with VSOCK: do not try to resolve vsock id
 	(regression after 1.8.0.0).
 
+	EXEC with leading space tried to invoke program with empty name.
+	Now it skips leading space.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.

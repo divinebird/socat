@@ -71,6 +71,8 @@ static int xioopen_exec(
       if (pargv == NULL)  return STAT_RETRYLATER;
       len = strlen(argv[1])+1;
       strp = argv[1];
+      while (isspace(*strp))
+	 ++strp;
       token = Malloc(len); /*! */
       tokp = token;
       if (nestlex(&strp, &tokp, &len, ends, hquotes, squotes, nests,
