@@ -1569,6 +1569,7 @@ const struct optname optionnames[] = {
 	IF_ANY    ("seek-end",		&opt_lseek32_end)
 	IF_ANY    ("seek-set",		&opt_lseek32_set)
 #endif
+	IF_TERMIOS("setflags",	&opt_termios_setflags)
 	IF_ANY    ("setgid",	&opt_setgid)
 	IF_ANY    ("setgid-early",	&opt_setgid_early)
 	IF_ANY 	  ("setlk",	&opt_f_setlk_wr)
@@ -1882,6 +1883,7 @@ const struct optname optionnames[] = {
 #endif
 	IF_TERMIOS("termios-cfmakeraw",	&opt_termios_cfmakeraw)
 	IF_TERMIOS("termios-rawer",	&opt_termios_rawer)
+	IF_TERMIOS("termios-setflags",	&opt_termios_setflags)
 #ifdef O_TEXT
 	IF_ANY    ("text",	&opt_o_text)
 #endif
@@ -2480,6 +2482,29 @@ int parseopts_table(const char **a, groups_t groups, struct opt **opts,
 	 }
 	 Info3("setting option \"%s\" to %d:%d", ent->desc->defname,
 	       (*opts)[i].value.u_int, (*opts)[i].value2.u_int);
+	 break;
+
+      case TYPE_INT_ULONG:
+	 if (!assign) {
+	    Error1("option \"%s\": values required", a0);
+	    continue;
+	 }
+	 {
+	    char *rest;
+	    (*opts)[i].value.u_int = strtoul(token, &rest, 0);
+	    if (token == rest) {
+	       Error1("parseopts(): missing numerical value of option \"%s\"",
+		      a0);
+	    }
+	    if (*rest == '\0') {
+	       Error1("parseopts(): option \"%s\": 2 arguments required",
+		      ent->desc->defname);
+	    }
+	    ++rest;
+	    (*opts)[i].value2.u_ulong = Strtoul(rest, &rest, 0, a0);
+	 }
+	 Info3("setting option \"%s\" to %d:%lu", ent->desc->defname,
+	       (*opts)[i].value.u_int, (*opts)[i].value2.u_ulong);
 	 break;
 
       case TYPE_INT_BIN:
@@ -4461,6 +4486,10 @@ static int applyopt(
 
 	case OFUNC_TERMIOS_CHAR:
 		rc = xiotermios_char(fd, opt->desc->major, opt->value.u_byte);
+		break;
+
+	case OFUNC_TERMIOS_SETFLAGS:
+		rc = xiotermios_setflags(fd, opt->value.u_int, opt->value2.u_int);
 		break;
 
 #ifdef HAVE_TERMIOS_ISPEED

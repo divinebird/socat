@@ -1,4 +1,7 @@
 ﻿
+Features:
+	Added option termios-setflags (setflags) to set the termios tcflags.
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 

@@ -2158,7 +2158,10 @@ AC_BASIC_TYPE([#include <sys/types.h>
 AC_BASIC_TYPE([#include <sys/stat.h>], dev_t, HAVE_BASIC_DEV_T, sc_cv_type_dev_basic)
 
 AC_BASIC_TYPE([#include <unistd.h>
-#include <termios.h>], speed_t, HAVE_BASIC_SPEED_T, sc_cv_type_spee_t)
+#include <termios.h>], speed_t, HAVE_BASIC_SPEED_T, sc_cv_type_speed_t)
+
+AC_BASIC_TYPE([#include <unistd.h>
+#include <termios.h>], tcflag_t, HAVE_BASIC_TCFLAG_T, sc_cv_type_tcflag_t)
 
 AC_TYPEOF_COMPONENT([#include <sys/stat.h>], struct stat, st_ino, HAVE_TYPEOF_ST_INO, sc_cv_type_stat_stino_basic)
 AC_TYPEOF_COMPONENT([#include <sys/stat.h>], struct stat, st_nlink, HAVE_TYPEOF_ST_NLINK, sc_cv_type_stat_stnlink_basic)

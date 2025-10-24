@@ -66,6 +66,7 @@ enum e_types {
    TYPE_INT_INT_BIN,	/* 3 params: first and second are int, 3rd is binary */
    TYPE_INT_INT_STRING,	/* 3 params: first and second are int, 3rd is string */
    TYPE_INT_INT_GENERIC,	/* 3 params: first and second are int, 3rd is specified by value (dalan syntax) */
+   TYPE_INT_ULONG,	/* 2 parameters: int, unsigned long */
 
    TYPE_IP4NAME,	/* IPv4 hostname or address */
    TYPE_IP4SOCK,	/* IPv4 hostname or address optionally with port */
@@ -111,7 +112,7 @@ enum e_func {
    OFUNC_TERMIOS_CHAR,	/* a termios functional character: major..c_cc index */
    OFUNC_TERMIOS_SPEED,	/* termios c_ispeed etc on FreeBSD */
    OFUNC_TERMIOS_SPEC,	/* termios combined modes */
-
+   OFUNC_TERMIOS_SETFLAGS, 	/* set a complete tcflag_t in struct termios */
    OFUNC_EXT,		/* with extended file descriptors only */
 #  define OFUNC_XIO OFUNC_EXT
    OFUNC_SPEC,		/* special, i.e. no generalizable function call */
@@ -863,6 +864,7 @@ enum e_optcode {
 #endif
    OPT_TERMIOS_CFMAKERAW,	/* termios.cfmakeraw() */
    OPT_TERMIOS_RAWER,
+   OPT_TERMIOS_SETFLAGS,
    OPT_TIOCSCTTY,
    OPT_TOSTOP,		/* termios.c_lflag */
    OPT_TUN_DEVICE,	/* tun: /dev/net/tun ... */

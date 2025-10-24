@@ -238,6 +238,8 @@ const struct optdesc opt_pendin  = { "pendin",  NULL, OPT_PENDIN,  GROUP_TERMIOS
 #endif
 const struct optdesc opt_iexten  = { "iexten",  NULL, OPT_IEXTEN,  GROUP_TERMIOS, PH_FD, TYPE_BOOL,  OFUNC_TERMIOS_FLAG, 3, IEXTEN };
 
+const struct optdesc opt_termios_setflags = { "termios-setflags", "setflags", OPT_TERMIOS_SETFLAGS, GROUP_TERMIOS, PH_FD, TYPE_INT_ULONG, OFUNC_TERMIOS_SETFLAGS, 0, 0 };
+
 const struct optdesc opt_vintr    = { "vintr",  "intr",  OPT_VINTR,    GROUP_TERMIOS, PH_FD, TYPE_BYTE, OFUNC_TERMIOS_CHAR, VINTR };
 const struct optdesc opt_vquit    = { "vquit",  "quit",  OPT_VQUIT,    GROUP_TERMIOS, PH_FD, TYPE_BYTE, OFUNC_TERMIOS_CHAR, VQUIT };
 const struct optdesc opt_verase   = { "verase", "erase", OPT_VERASE,   GROUP_TERMIOS, PH_FD, TYPE_BYTE, OFUNC_TERMIOS_CHAR, VERASE };
@@ -302,7 +304,12 @@ union {
    tcflag_t flags[4];
 } _xiotermios_data;
 
-int xiotermios_setflag(int fd, int word, tcflag_t mask) {
+int xiotermios_setflag(
+	int fd,
+	int word,	/* index into struct termios tcflag_t:
+			   0: c_iflag;  1: o;  2: c;  3: l */
+	tcflag_t mask)
+{
    if (!_xiotermios_doit) {
       if (Tcgetattr(fd, &_xiotermios_data.termarg) < 0) {
 	 Error3("tcgetattr(%d, %p): %s",
@@ -353,6 +360,29 @@ int xiotermios_char(int fd, int n, unsigned char c) {
    }
    _xiotermios_data.termarg.c_cc[n] = c;
    return 0;
+}
+
+int xiotermios_setflags(
+	int fd,
+	int word,
+	tcflag_t val)
+{
+	if (word < 0 || word >=4) {
+		Error3("xiotermios_setflags(fd=%d, word=%d, val=%u): word must be 0..3",
+		       fd, word, val);
+		errno = EINVAL;
+		return -1;
+	}
+	if (!_xiotermios_doit) {
+		if (Tcgetattr(fd, &_xiotermios_data.termarg) < 0) {
+			Error3("tcgetattr(%d, %p): %s",
+			       fd, &_xiotermios_data.termarg, strerror(errno));
+			return -1;
+		}
+		_xiotermios_doit = true;
+	}
+	_xiotermios_data.flags[word] = val;
+	return 0;
 }
 
 #if HAVE_TERMIOS_ISPEED || HAVE_TERMIOS_OSPEED

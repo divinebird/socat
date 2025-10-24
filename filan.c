@@ -519,7 +519,7 @@ int cdevan(int fd, FILE *outfile) {
 	 Warn3("tcgetattr(%d, %p): %s", fd, &termarg, strerror(errno));
 	 return -1;
       }
-      fprintf(outfile, " \tIFLAGS=%08x OFLAGS=%08x CFLAGS=%08x LFLAGS=%08x",
+      fprintf(outfile, " \tIFLAGS=0x%06x OFLAGS=0x%06x CFLAGS=0x%06x LFLAGS=0x%06x",
 	      (unsigned int)termarg.c_iflag,
 	      (unsigned int)termarg.c_oflag,
 	      (unsigned int)termarg.c_cflag,

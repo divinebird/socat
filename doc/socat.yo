@@ -3232,6 +3232,9 @@ label(OPTION_I_PUSH)dit(bf(tt(i-push=<string>)))
    (link(string)(TYPE_STRING)) onto the stack. For example, to make sure that a
    character device on Solaris supports termios etc, use the following options:
    tt(i-pop-all,i-push=ptem,i-push=ldterm,i-push=ttcompat)
+label(OPTION_TERMIOS_SETFLAGS)dit(bf(tt(termios-setflags=<word>:<flags>, setflags=<word>:<flags>)))
+   Sets one tt(c_*flag) word of tt(struct termios) to the given value. Word 0
+   is tt(c_iflag), word 3 is tt(c_lflag).
 enddit()
 
 startdit()enddit()nl()
