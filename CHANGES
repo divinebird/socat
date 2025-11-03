@@ -42,6 +42,10 @@ Corrections:
 	EXEC with leading space tried to invoke program with empty name.
 	Now it skips leading space.
 
+	Socat with options -v or -x showed incorrect timestamps (microseconds
+	in decimal position of nanoseconds).
+	Thanks to David Šmíd for reporting and fixing this issue.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
