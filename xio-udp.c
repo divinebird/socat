@@ -292,6 +292,10 @@ int xioopen_ipdgram_listen(
 
    retropt_int(opts, OPT_SO_PROTOTYPE, &ipproto);
 
+   if (sfd->howtoshut == XIOSHUT_UNSPEC)
+      sfd->howtoshut = XIOSHUT_NULL; 	/* send a 0 bytes datagram to shutdown
+					   peer */
+
    if (applyopts_single(sfd, opts, PH_INIT) < 0)
       return -1;
    applyopts(sfd, -1, opts, PH_INIT);

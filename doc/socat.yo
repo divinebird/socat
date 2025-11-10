@@ -1356,10 +1356,13 @@ label(ADDRESS_UDP_CONNECT)dit(bf(tt(UDP:<host>:<port>)))
    <host> [link(IP address)(TYPE_IP_ADDRESS)] using UDP/IP version 4 or 6
    depending on address specification, name resolution, or option
    link(pf)(OPTION_PROTOCOL_FAMILY).nl()
-   Please note that,
-   due to UDP protocol properties, no real connection is established; data has
-   to be sent for `connecting' to the server, and no end-of-file condition can
-   be transported.nl()
+   Please note that, due to UDP protocol properties, no real connection is
+   established; data has to be sent for `connecting' to the server, and no
+   end-of-file condition can be transported.nl()
+   Since version 1.8.0.4, the socket sends, when shutting down, a zero length
+   UDP packet that might trigger EOF on the peer (implicit option
+   link(shut-null)(OPTION_SHUT_NULL)).
+   Restore old behaviour with option link(shut-none)(OPTION_SHUT_NONE).nl()
    Option groups: link(FD)(GROUP_FD),link(SOCKET)(GROUP_SOCKET),link(IP4)(GROUP_IP4),link(IP6)(GROUP_IP6) nl()
    Useful options:
    link(ttl)(OPTION_TTL),
@@ -1426,11 +1429,14 @@ label(ADDRESS_UDP_LISTEN)dit(bf(tt(UDP-LISTEN:<port>)))
    [link(UDP service)(TYPE_UDP_SERVICE)] and `connects' back to sender.
    The accepted IP version is 4 or the one specified with option
    link(pf)(OPTION_PROTOCOL_FAMILY).
-   Please note that,
-   due to UDP protocol properties, no real connection is established; data has
-   to arrive from the peer first, and no end-of-file condition can be
-   transported. Note that opening  
-   this address usually blocks until a client connects.nl()
+   Please note that, due to UDP protocol properties, no real connection is
+   established; data has to arrive from the peer first, thus, opening 
+   this address usually blocks until a client connects. Furthermore,
+   no end-of-file condition is specified in UDP.nl()
+   Since version 1.8.0.4, the socket sends, when shutting down, a zero length
+   UDP packet that might trigger EOF on the peer (implicit option
+   link(shut-null)(OPTION_SHUT_NULL)).
+   Restore old behaviour with option link(shut-none)(OPTION_SHUT_NONE).nl()
    Option groups: link(FD)(GROUP_FD),link(SOCKET)(GROUP_SOCKET),link(LISTEN)(GROUP_LISTEN),link(CHILD)(GROUP_CHILD),link(RANGE)(GROUP_RANGE),link(IP4)(GROUP_IP4),link(IP6)(GROUP_IP6) nl()
    Useful options:
    link(fork)(OPTION_FORK),

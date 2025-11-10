@@ -78,7 +78,7 @@ static int xioopen_socks4_connect(
    /* Apply and retrieve some options */
    result = _xioopen_ipapp_init(sfd, xioflags, opts,
 			        &dofork, &maxchildren,
-			        &pf, &socktype, &ipproto);
+			        &pf, &socktype, &ipproto, -1);
    if (result != STAT_OK)
       return result;
 

@@ -20874,6 +20874,80 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# Test if UDP-CONNECT address implies option shut-null
+NAME=UDP_CONNECT_EOF
+case "$TESTS" in
+*%$N%*|*%functions%*|*%bugs%*|*%socket%*|*%ip4%*|*%udp4%*|*%listen%*|*%$NAME%*)
+TEST="$NAME: UDP-CONNECT EOF"
+# Start a UDP listener; start a UDP client that sends an initial packet and
+# then has EOF.
+# When the listener process terminates the test succeeded
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "IP4 UDP LISTEN STDIO PIPE" \
+		  "UDP4-LISTEN STDIN STDOUT UDP4" \
+		  "" \
+		  "udp4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    newport udp4 	# or whatever proto, or drop this line
+    CMD0="$TRACE $SOCAT $opts -u UDP-LISTEN:$PORT CREAT:${tf}0"
+    CMD1="$TRACE $SOCAT $opts STDIO UDP:$LOCALHOST:$PORT"
+    printf "test $F_n $TEST... " $N
+    $CMD0 >/dev/null 2>"${te}0" &
+    pid0=$!
+    waitudp4port $PORT 1
+    echo "$da" |$CMD1 2>"${te}1"
+    rc1=$?
+    relsleep 1
+    kill $pid0 2>/dev/null
+    rck=$?
+    if [ "$rc1" -ne 0 ]; then
+	# The test could not run meaningfully
+	$PRINTF "$CANT (rc1=$rc1)\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	cant
+    elif ! echo "$da" |diff - "${tf}0" >$tdiff; then
+	$PRINTF "$CANT (diff)\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	cant
+    elif [ $rck -eq 0 ]; then
+	$PRINTF "$FAILED (listener did not terminate)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests
