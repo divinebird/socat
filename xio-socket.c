@@ -1690,7 +1690,9 @@ int xiocheckrange(union sockaddr_union *sa, struct xiorange *range) {
 int xiocheckpeer(xiosingle_t *sfd,
 		 union sockaddr_union *pa, union sockaddr_union *la) {
    char infobuff[256];
+#if (WITH_TCP || WITH_UDP) && WITH_LIBWRAP
    int result;
+#endif
 
 #if WITH_IP4 || WITH_IP6
    if (sfd->para.socket.dorange) {

@@ -15974,8 +15974,8 @@ elif ! cond=$(checkconds \
 		  "" \
 		  "" \
 		  "tee" \
-		  "STDIO SYSTEM STATS PIPE" \
-		  "STDIO SYSTEM PIPE" \
+		  "STDIO PIPE STATS" \
+		  "STDIO PIPE" \
 		  "" \
 		  "" ); then
     $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
@@ -15998,10 +15998,7 @@ printf "test $F_n $TEST... " $N
 { echo "$da"; relsleep 20; } |eval "$CMD0" >"${tf}0" 2>"${te}0" &
 pid0=$!
 relsleep 2
-#date +'%Y-%m-%dT%H:%M:%S.%N'
-#pgrep $T_TTY -f "$SOCAT\>.*\<STDIO PIPE\>"
 eval "$CMD1" 2>"${te}1"
-#date +'%Y-%m-%dT%H:%M:%S.%N'
 relsleep 2
 pkill -f $T_TTY "$SOCAT\>.*\<STDIO PIPE\>" 2>/dev/null
 kill -$pid0 2>/dev/null

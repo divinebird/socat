@@ -4436,7 +4436,7 @@ static int applyopt(
 
 #if WITH_TERMIOS
 	case OFUNC_TERMIOS_FLAG:
-		rc = xiotermiosflag_applyopt(fd, opt);
+		rc = xiotermiosflag_applyopt(fd>=0 ? fd : sfd->fd, opt);
 		break;
 
 	case OFUNC_TERMIOS_VALUE:

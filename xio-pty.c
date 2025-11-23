@@ -40,6 +40,7 @@ static int xioopen_pty(
    struct single *sfd = &xfd->stream;
    int ptyfd = -1; 	/* master */
    int ttyfd = -1; 	/* slave */
+   int optfd = -1; 	/* for applyopts(), differs openpty() vs /dev/ptmx */
 #if defined(HAVE_DEV_PTMX) || defined(HAVE_DEV_PTC)
    bool useptmx = false;	/* use /dev/ptmx or equivalent */
 #endif
@@ -113,13 +114,14 @@ static int xioopen_pty(
 	 return -1;
       }
       Notice1("PTY is %s", ptyname);
+      optfd = ttyfd;
    }
 #endif /* HAVE_OPENPTY */
 
 #if defined(HAVE_DEV_PTMX)
 #  define PTMX "/dev/ptmx"	/* Linux */
 #elif HAVE_DEV_PTC
-#  define PTMX "/dev/ptc"	/* AIX 4.3.3 */
+#  define PTMX "/dev/ptc"	/* AIX */
 #endif
 #if HAVE_DEV_PTMX || HAVE_DEV_PTC
    if (useptmx || ptyfd < 0) {
@@ -157,6 +159,7 @@ static int xioopen_pty(
 	 }
 	 ptyname[0] = '\0'; strncat(ptyname, tn, MAXPTYNAMELEN-1);
       }
+      optfd= ptyfd;
    }
 #endif /* HAVE_DEV_PTMX || HAVE_DEV_PTC */
 
@@ -180,7 +183,7 @@ static int xioopen_pty(
    applyopts_cloexec(ptyfd, opts);/*!*/
    sfd->dtype    = XIODATA_PTY;
 
-   applyopts(sfd, ttyfd, opts, PH_FD);
+   applyopts(sfd, optfd, opts, PH_FD);
 
    {
       /* special handling of user-late etc.; with standard behaviour (up to
@@ -209,7 +212,7 @@ static int xioopen_pty(
    }
 
    sfd->fd = ptyfd;
-   applyopts(sfd, -1, opts, PH_LATE);
+   applyopts(sfd, optfd, opts, PH_LATE);
    if (applyopts_single(sfd, opts, PH_LATE) < 0)
       return -1;
 

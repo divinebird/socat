@@ -14,6 +14,9 @@ Corrections:
 	assumed existance of a bind address as with UDP.
 	Test: IP_RECV_17
 
+	PTY generated per /dev/ptmx (or /dev/ptc) instead of openpty() might
+	not have gotten all address options (esp.AIX).
+
 Testing:
 	A few tests required to be run in tty/pty.
 
