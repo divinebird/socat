@@ -25,6 +25,9 @@ Corrections:
 	dialog.
 	Test: SOCKS4_SIGSEGV
 
+	Option posixmq-priority had been implemented as boolean and thus only
+	the values 0 or 1 were applied.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
@@ -34,6 +37,9 @@ Porting:
 	Test: SOLARIS_PTY
 
 	Modifications for: gcc -std=c99 --pedantic
+
+Documentation:
+	Improved documentation of POSIXMQ options.
 
 Testing:
 	A few tests required to be run in tty/pty.

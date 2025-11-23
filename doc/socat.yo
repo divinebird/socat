@@ -3518,18 +3518,22 @@ label(GROUP_POSIXMQ)em(bf(POSIX-MQ option group))
 Options that may be applied to POSIX-MQ addresses.
 
 startdit()
-label(OPTION_POSIXMQ_PRIORITY)dit(bf(tt(posixmq-priority (mq-prio))))
+label(OPTION_POSIXMQ_PRIORITY)dit(bf(tt(posixmq-priority=<link(TYPE_UNSIGNED_INT)(unsigned int)>) (mq-prio))))
    Sets the priority of messages (packets) written to the queue, or the minimal
-   priority of packet read from the queue.
+   priority of packet to be read from the queue.
 label(OPTION_POSIXMQ_FLUSH)dit(bf(tt(posixmq-flush (mq-flush))))
    "Consumes" (drops) all messages currently in the queue before starting
    transfers.
-label(OPTION_POSIXMQ_MAXMSG)dit(bf(tt(posixmq-maxmsg (mq-maxmsg))))
+label(OPTION_POSIXMQ_MAXMSG)dit(bf(tt(posixmq-maxmsg=<long> (mq-maxmsg))))
    Sets the maxmsg parameter of the POSIX message queue when creating it.nl()
-   Note: This option applies only when the queue does not already exist.
-label(OPTION_POSIXMQ_MSGSIZE)dit(bf(tt(posixmq-msgsize (mq-msgsize))))
+   Note: This option applies only when the queue does not already exist.nl()
+   Note: The value is restricted by kernel setting
+   code(/proc/sys/fs/mqueue/msg_max) with system default as low as 10.
+label(OPTION_POSIXMQ_MSGSIZE)dit(bf(tt(posixmq-msgsize=<long> (mq-msgsize))))
    Sets the msgsize parameter of the POSIX message queue when creating it.nl()
-   Note: This option applies only when the queue does not already exist.
+   Note: This option applies only when the queue does not already exist.nl()
+   Note: The value is restricted by kernel setting
+   code(/proc/sys/fs/mqueue/msgsize_max).
 enddit()
 
 

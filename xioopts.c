@@ -4284,6 +4284,8 @@ static int applyopt_offset(struct single *sfd, struct opt *opt) {
       *(bool *)ptr = opt->value.u_bool;  break;
    case TYPE_INT:
       *(int *)ptr = opt->value.u_int;  break;
+   case TYPE_UINT:
+      *(uint *)ptr = opt->value.u_uint;  break;
    case TYPE_DOUBLE:
       *(double *)ptr = opt->value.u_double;  break;
    case TYPE_TIMEVAL:
