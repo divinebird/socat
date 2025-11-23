@@ -31,6 +31,8 @@ Corrections:
 	Address POSIXMQ now refuses bidirectional mode to prevent unwanted
 	flushing of queue; use POSIXMQ-BIDIRECTIONAL when needed.
 
+	Deactivated explicit printing of newline on empty READLINE input line.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
