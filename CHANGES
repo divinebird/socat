@@ -4,6 +4,12 @@ Corrections:
 
 	Fixed minor issues with child process counter.
 
+	Address EXEC had a realloc() based heap overflow when the sub command
+	had 8 components and had length 48..63 bytes. On some versions of
+	FreeBSD, NetBSD and MacOSX this could produce a failure:
+	E execvp("", "", "arg1", "arg2", ...): No such file or directory
+	Test: EXEC_REALLOC
+
 Testing:
 	A few tests required to be run in tty/pty.
 
@@ -33,7 +39,7 @@ Security:
 	other users.
 
 Corrections:
-	Fixed display of option phases in help output.
+	Flixed display of option phases in help output.
 
 	filan -s  displayed "(stream)" instead of "tcp" with addresses
 	(regression).

@@ -83,7 +83,7 @@ static int xioopen_exec(
       pargc = 1;
       while (*strp == ' ') {
 	 while (*++strp == ' ')  ;
-	 if ((pargc & 0x07) == 0) {
+	 if (((pargc+1) & 0x07) == 0x00) { 	/* one more is needed for final NULL */
 	    /*0 pargv = Realloc(pargv, (pargc+8)*sizeof(char *)); */
 	    pargv = Realloc3(pargv, (pargc+8)*sizeof(char *), pargc*sizeof(char *));
 	    if (pargv == NULL)  return STAT_RETRYLATER;

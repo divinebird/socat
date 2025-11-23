@@ -3994,13 +3994,13 @@ elif ! cond=$(checkconds \
     cant
 
 else
-gentestcert testsrv
-tf="$td/test$N.stdout"
-te="$td/test$N.stderr"
-tdiff="$td/test$N.diff"
-da="test$N $(date) $RANDOM"
-newport tcp4 	# provide free port number in $PORT
-init_openssl_s_server
+    gentestcert testsrv
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    newport tcp4 	# provide free port number in $PORT
+    init_openssl_s_server
     CMD0="$TRACE $SOCAT $opts EXEC:'openssl s_server $OPENSSL_S_SERVER_4 -accept "$PORT" -quiet -cert testsrv.pem' PIPE"
     CMD1="$TRACE $SOCAT $opts - OPENSSL:$LOCALHOST:$PORT,pf=ip4,verify=0,$SOCAT_EGD"
     printf "test $F_n $TEST... " $N
@@ -20337,8 +20337,74 @@ PROXY   tcp  CONNECT 127.0.0.1:80 proxyport=\$PORT,crlf            TCP-L  crlf  
 
 # Above tests introduced with 1.8.0.3
 #==============================================================================
-# Below tests introduced later
+# Below tests introduced with 1.8.0.4 or later
 
+# Test for a realloc() based heap overflow in EXEC address
+NAME=EXEC_REALLOC
+case "$TESTS" in
+*%$N%*|*%functions%*|*%EXEC%*|*%bugs%*|*%security%*|*%socket%*|*%$NAME%*)
+TEST="$NAME: realloc() based heap overflow in EXEC address"
+# Invoke Socat with EXEC address with a command line known to fail under
+# version 1.8.0.3 on some platforms.
+# When an error like 'E execvp("", ' occurs, the test failed; otherwise
+# when the return code is not 0 or wrong data was output, the test had no
+# result; otherwise (rc 0, good data) the test succeeded
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "wc echo" \
+		  "EXEC STDIO" \
+		  "EXEC STDIO" \
+		  "nofork" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da0="$(echo "test$N $RANDOM $(date)" |sed 's/:/./g')"
+    # The command must have 8 words (not reproduced with 16 words);
+    # on NetBSD-9.3 on arm64 the command string must be 48..63 chars long
+    set -- $da0		# catch words in test data
+    da="echo $1 $2 $3 $4 $5 $6 "
+    dc="$($ECHO "$da" |wc -c)" 	# length of tmp test data incl.trailing \n
+    i=$dc; while [ $i -le 63 ]; do da="${da}Z"; let ++i; done; 
+    CMD0="$TRACE $SOCAT $opts -U - EXEC:\"$da\",nofork"
+    printf "test $F_n $TEST... " $N
+    eval "$CMD0" >"${tf}0" 2>"${te}0"
+    rc0=$?
+    if fgrep 'E execvp("", ' "${te}0" >/dev/null; then
+	$PRINTF "$FAILED (overfl)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	failed
+    elif [ "$rc0" -ne 0 ]; then
+	# The test could not run meaningfully
+	$PRINTF "$CANT (rc=$rc0)\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	cant
+    elif ! echo "$da" |sed 's/^echo //' |diff - "${tf}0" >$tdiff; then
+	$PRINTF "$CANT (diff)\n"
+	echo "$CMD0 "
+	cat "${te}0" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	cant
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
+#>>>
 
 # end of common tests
 
