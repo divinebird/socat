@@ -49,7 +49,7 @@ static int xioopen_socks4_connect(
    struct single *sfd = &xxfd->stream;
    int socks4a = addrdesc->arg1;
    struct opt *opts0 = NULL;
-   const char *sockdname; char *socksport;
+   const char *sockdname; char *socksport = NULL;
    const char *targetname, *targetport;
    int pf = PF_UNSPEC;
    int ipproto = IPPROTO_TCP;

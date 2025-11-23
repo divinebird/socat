@@ -17,6 +17,10 @@ Corrections:
 	PTY generated per /dev/ptmx (or /dev/ptc) instead of openpty() might
 	not have gotten all address options (esp.AIX).
 
+	In version 1.8.0.3 SOCKS4 and SOCKS4a without option sockdport failed
+	with something like:
+	E getaddrinfo(...): Servname not supported for ai_socktype
+
 Testing:
 	A few tests required to be run in tty/pty.
 
