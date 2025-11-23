@@ -100,7 +100,8 @@ int _xioopen_interface(const char *ifname,
    us.ll.sll_ifindex = ifidx;
    uslen = sizeof(sall);
    needbind = true;
-   sfd->peersa = (union sockaddr_union)us;
+   /* sfd->peersa = (union sockaddr_union)us; */ /* gcc --pedantic */
+   sfd->peersa = *(union sockaddr_union *)&us;
 
    rc =
       _xioopen_dgram_sendto(needbind?&us:NULL, uslen,

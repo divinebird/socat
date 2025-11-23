@@ -984,9 +984,9 @@ struct optdesc {
    enum e_types type;	/* the data type as expected on input, and stored */
    enum e_func  func;	/* which function can apply this option, e.g. ioctl(),
 			   getsockopt(), or just a bit pattern */
-   int  major;		/* major id for func: level (SOL_...) for setsockopt(),
+   long major;		/* major id for func: level (SOL_...) for setsockopt(),
 			   request for ioctl() */
-   int  minor;	/* minor id for func: SO_..., IP_..., */
+   long minor;	/* minor id for func: SO_..., IP_..., */
    long arg3;
 } ;
 

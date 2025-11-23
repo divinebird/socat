@@ -3442,7 +3442,7 @@ int applyopt_seek32(
 	struct opt *opt)
 {
 	if (Lseek(fd, opt->value.u_off, opt->desc->major) < 0) {
-		Error4("lseek(%d, "F_off", %d): %s",
+		Error4("lseek(%d, "F_off", %ld): %s",
 		       fd, opt->value.u_off, opt->desc->major, strerror(errno));
 		return -1;
 	}
@@ -3456,7 +3456,7 @@ int applyopt_seek64(
 {
 	/*! this depends on off64_t atomic type */
 	if (Lseek64(fd, opt->value.u_off64, opt->desc->major) < 0) {
-		Error4("lseek64(%d, "F_off64", %d): %s",
+		Error4("lseek64(%d, "F_off64", %ld): %s",
 		       fd, opt->value.u_off64, opt->desc->major,
 		       strerror(errno));
 		return -1;
@@ -3474,7 +3474,7 @@ int applyopt_fcntl(
 	if (opt->desc->type == TYPE_BOOL) {
 	   /* Retrieve existing flag settings */
 	   if ((flag = Fcntl(fd, opt->desc->major-1)) < 0) {
-		Error3("fcntl(%d, %d): %s",
+		Error3("fcntl(%d, %ld): %s",
 		       fd, opt->desc->major, strerror(errno));
 		return -1;
 	   }
@@ -3484,14 +3484,14 @@ int applyopt_fcntl(
 	      flag &= ~opt->desc->minor;
 	   }
 	   if (Fcntl_i(fd, opt->desc->major, flag) < 0) {
-	      Error4("fcntl(%d, %d, 0x%x): %s",
+	      Error4("fcntl(%d, %ld, 0x%x): %s",
 		     fd, opt->desc->major, flag, strerror(errno));
 	      return -1;
 	   }
 
 	} else if (opt->desc->type == TYPE_INT) {
 	   if (Fcntl_i(fd, opt->desc->major, opt->value.u_int) < 0) {
-	      Error4("fcntl(%d, %d, 0x%x): %s",
+	      Error4("fcntl(%d, %ld, 0x%x): %s",
 		     fd, opt->desc->major, opt->value.u_int, strerror(errno));
 	      return -1;
 	   }
@@ -3508,7 +3508,7 @@ int applyopt_ioctl(
 	struct opt *opt)
 {
 	if (Ioctl(fd, opt->desc->major, (void *)&opt->value) < 0) {
-		Error4("ioctl(%d, 0x%x, %p): %s",
+		Error4("ioctl(%d, 0x%lx, %p): %s",
 		       fd, opt->desc->major, (void *)&opt->value, strerror(errno));
 		return -1;
 	}
@@ -3526,7 +3526,7 @@ int applyopt_ioctl_mask_long(
 
 	if (Ioctl(fd, getreq, (void *)&val) < 0) {
 		Error4("ioctl(%d, 0x%x, %p): %s",
-		       fd, opt->desc->major, (void *)&val, strerror(errno));
+		       fd, getreq, (void *)&val, strerror(errno));
 		return -1;
 	}
 	val &= ~mask;
@@ -3534,7 +3534,7 @@ int applyopt_ioctl_mask_long(
 		val |= mask;
 	if (Ioctl(fd, setreq, (void *)&val) < 0) {
 		Error4("ioctl(%d, 0x%x, %p): %s",
-		       fd, opt->desc->major, (void *)&val, strerror(errno));
+		       fd, setreq, (void *)&val, strerror(errno));
 		return -1;
 	}
 	return 0;
@@ -3615,7 +3615,7 @@ int applyopt_sockopt(
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_bin.b_data, opt->value.u_bin.b_len)
 		    < 0) {
-			Error6("setsockopt(%d, %d, %d, %p, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, %p, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_bin.b_data, opt->value.u_bin.b_len,
 			       strerror(errno));
@@ -3626,8 +3626,8 @@ int applyopt_sockopt(
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_bool, sizeof(opt->value.u_bool))
 		    < 0) {
-			Error6("setsockopt(%d, %d, %d, {%d}, "F_Zu"): %s", fd,
-			       opt->desc->major, opt->desc->minor,
+			Error6("setsockopt(%d, %ld, %ld, {%d}, "F_Zu"): %s",
+			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_bool, sizeof(opt->value.u_bool),
 			       strerror(errno));
 			return -1;
@@ -3636,7 +3636,7 @@ int applyopt_sockopt(
 	case TYPE_BYTE:
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_byte, sizeof(uint8_t)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {%u}, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, {%u}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_byte, sizeof(uint8_t), strerror(errno));
 			return -1;
@@ -3645,7 +3645,7 @@ int applyopt_sockopt(
 	case TYPE_INT:
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_int, sizeof(int)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {%d}, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, {%d}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_int, sizeof(int), strerror(errno));
 			return -1;
@@ -3655,7 +3655,7 @@ int applyopt_sockopt(
 		if (opt->value2.u_bool &&
 		    Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_int, sizeof(int)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {%d}, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, {%d}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_int, sizeof(int), strerror(errno));
 			return -1;
@@ -3664,7 +3664,7 @@ int applyopt_sockopt(
 	case TYPE_LONG:
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_long, sizeof(long)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {%ld}, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, {%ld}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_long, sizeof(long), strerror(errno));
 			return -1;
@@ -3674,7 +3674,7 @@ int applyopt_sockopt(
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_string,
 			       strlen(opt->value.u_string)+1) < 0) {
-			Error6("setsockopt(%d, %d, %d, \"%s\", "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, \"%s\", "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_string, strlen(opt->value.u_string)+1,
 			       strerror(errno));
@@ -3684,7 +3684,7 @@ int applyopt_sockopt(
 	case TYPE_UINT:
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_uint, sizeof(unsigned int)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {%u}, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, {%u}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_uint, sizeof(unsigned int),
 			       strerror(errno));
@@ -3694,7 +3694,7 @@ int applyopt_sockopt(
 	case TYPE_TIMEVAL:
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_timeval, sizeof(struct timeval)) < 0) {
-			Error7("setsockopt(%d, %d, %d, {%ld,%ld}, "F_Zu"): %s",
+			Error7("setsockopt(%d, %ld, %ld, {%ld,%ld}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       opt->value.u_timeval.tv_sec, opt->value.u_timeval.tv_usec,
 			       sizeof(struct timeval), strerror(errno));
@@ -3709,7 +3709,7 @@ int applyopt_sockopt(
 		lingstru.l_linger = opt->value.u_linger.l_linger;
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &lingstru, sizeof(lingstru)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {%d,%d}): %s",
+			Error6("setsockopt(%d, %ld, %ld, {%d,%d}): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       lingstru.l_onoff, lingstru.l_linger,
 			       strerror(errno));
@@ -3735,7 +3735,7 @@ int applyopt_sockopt(
 	case TYPE_IP4NAME:
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       &opt->value.u_ip4addr, sizeof(opt->value.u_ip4addr)) < 0) {
-			Error6("setsockopt(%d, %d, %d, {0x%x}, "F_Zu"): %s",
+			Error6("setsockopt(%d, %ld, %ld, {0x%x}, "F_Zu"): %s",
 			       fd, opt->desc->major, opt->desc->minor,
 			       *(uint32_t *)&opt->value.u_ip4addr, sizeof(opt->value.u_ip4addr),
 			       strerror(errno));
@@ -3771,7 +3771,7 @@ int applyopt_sockopt_append(
 		if (Getsockopt(fd, opt->desc->major, opt->desc->minor,
 			       data, &oldlen)
 		    < 0) {
-			Error6("getsockopt(%d, %d, %d, %p, {"F_socklen"}): %s",
+			Error6("getsockopt(%d, %ld, %ld, %p, {"F_socklen"}): %s",
 			       fd, opt->desc->major, opt->desc->minor, data, oldlen,
 			       strerror(errno));
 			return -1;
@@ -3782,7 +3782,7 @@ int applyopt_sockopt_append(
 		if (Setsockopt(fd, opt->desc->major, opt->desc->minor,
 			       data, newlen)
 		    < 0) {
-			Error6("setsockopt(%d, %d, %d, %p, %d): %s",
+			Error6("setsockopt(%d, %ld, %ld, %p, %d): %s",
 			       fd, opt->desc->major, opt->desc->minor, data, newlen,
 			       strerror(errno));
 			return -1;
@@ -3846,7 +3846,7 @@ int applyopt_flock(
 	struct opt *opt)
 {
 	if (Flock(fd, opt->desc->major) < 0) {
-		Error3("flock(%d, %d): %s",
+		Error3("flock(%d, %ld): %s",
 		       fd, opt->desc->major, strerror(errno));
 		return -1;
 	}
@@ -3922,7 +3922,7 @@ int applyopt_spec(
 		l.l_len    = LONG_MAX;
 		l.l_pid    = 0;	/* hope this uses our current process */
 		if (Fcntl_lock(fd, opt->desc->major, &l) < 0) {
-			Error3("fcntl(%d, %d, {type=F_WRLCK,whence=SEEK_SET,start=0,len=LONG_MAX,pid=0}): %s", fd, opt->desc->major, strerror(errno));
+			Error3("fcntl(%d, %ld, {type=F_WRLCK,whence=SEEK_SET,start=0,len=LONG_MAX,pid=0}): %s", fd, opt->desc->major, strerror(errno));
 			return -1;
 		}
 	}

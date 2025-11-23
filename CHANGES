@@ -33,6 +33,8 @@ Porting:
 	PTYs on Solaris require use of STREAMs.
 	Test: SOLARIS_PTY
 
+	Modifications for: gcc -std=c99 --pedantic
+
 Testing:
 	A few tests required to be run in tty/pty.
 

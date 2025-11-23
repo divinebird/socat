@@ -61,7 +61,7 @@ static int xioopen_socks4_connect(
    bool needbind = false;
    bool lowport = false;
    unsigned char buff[BUFF_LEN];
-   struct socks4 *sockhead = (struct socks4 *)buff;
+   struct socks4u *sockhead = (struct socks4u *)buff;
    size_t buflen = sizeof(buff);
    int socktype = SOCK_STREAM;
    int level;
@@ -304,7 +304,7 @@ int _xioopen_socks4_init(
 	const char *targetport,
 	struct opt *opts,
 	char **socksport,
-	struct socks4 *sockhead,
+	struct socks4u *sockhead,
 	size_t *headlen)
 {
    char *userid;
@@ -325,7 +325,8 @@ int _xioopen_socks4_init(
 	 }
       }
    }
-   sockhead->userid[0] = '\0'; strncat(sockhead->userid, userid, *headlen-SIZEOF_STRUCT_SOCKS4-1);
+   sockhead->userid[0] = '\0';
+   strncat(sockhead->userid, userid, *headlen-SIZEOF_STRUCT_SOCKS4-1);
    *headlen = SIZEOF_STRUCT_SOCKS4+strlen(userid)+1;
    return STAT_OK;
 }
@@ -336,7 +337,7 @@ int _xioopen_socks4_prepare(
 	struct single *sfd,
 	const char *hostname,	/* socks target host */
 	int socks4a,
-	struct socks4 *sockhead,
+	struct socks4u *sockhead,
 	ssize_t *headlen,	/* get available space, return used length*/
 	int level)
 {
@@ -382,7 +383,7 @@ int _xioopen_socks4_prepare(
 /* perform socks4 client dialog on existing FD.
    Called within fork/retry loop, after connect() */
 int _xioopen_socks4_connect(struct single *sfd,
-			    struct socks4 *sockhead,
+			    struct socks4u *sockhead,
 			    size_t headlen,
 			    int level) {
    ssize_t bytes;

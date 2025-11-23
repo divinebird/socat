@@ -506,7 +506,7 @@ int xioapply_ipv6_join_group(
 
 	if (Setsockopt(sfd->fd, opt->desc->major, opt->desc->minor,
 		       &ip6_mreq, sizeof(ip6_mreq)) < 0) {
-		Error6("setsockopt(%d, %d, %d, {...,0x%08x}, "F_Zu"): %s",
+		Error6("setsockopt(%d, %ld, %ld, {...,0x%08x}, "F_Zu"): %s",
 		       sfd->fd, opt->desc->major, opt->desc->minor,
 		       ip6_mreq.ipv6mr_interface,
 		       sizeof(ip6_mreq),
@@ -656,7 +656,7 @@ int xioapply_ip6_join_source_group(struct single *sfd, struct opt *opt) {
    memcpy(&ip6_gsr.gsr_source, &sockaddr2.ip6, socklen2);
    if (Setsockopt(sfd->fd, opt->desc->major, opt->desc->minor,
 		  &ip6_gsr, sizeof(ip6_gsr)) < 0) {
-      Error6("setsockopt(%d, %d, %d, {%d,...}, "F_Zu"): %s",
+      Error6("setsockopt(%d, %ld, %ld, {%d,...}, "F_Zu"): %s",
 	     sfd->fd, opt->desc->major, opt->desc->minor,
 	     ip6_gsr.gsr_interface,
 	     sizeof(ip6_gsr),

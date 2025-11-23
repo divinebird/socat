@@ -1307,7 +1307,7 @@ mc:addr
 #if HAVE_STRUCT_IP_MREQN
 	if (Setsockopt(sfd->fd, opt->desc->major, opt->desc->minor,
 		       &ip4_mreqn.mreqn, sizeof(ip4_mreqn.mreqn)) < 0) {
-		Error8("setsockopt(%d, %d, %d, {0x%08x,0x%08x,%d}, "F_Zu"): %s",
+		Error8("setsockopt(%d, %ld, %ld, {0x%08x,0x%08x,%d}, "F_Zu"): %s",
 		       sfd->fd, opt->desc->major, opt->desc->minor,
 		       ip4_mreqn.mreqn.imr_multiaddr.s_addr,
 		       ip4_mreqn.mreqn.imr_address.s_addr,
@@ -1320,7 +1320,7 @@ mc:addr
 #else
 	if (Setsockopt(sfd->fd, opt->desc->major, opt->desc->minor,
 		       &ip4_mreqn.mreq, sizeof(ip4_mreqn.mreq)) < 0) {
-		Error7("setsockopt(%d, %d, %d, {0x%08x,0x%08x}, "F_Zu"): %s",
+		Error7("setsockopt(%d, %ld, %ld, {0x%08x,0x%08x}, "F_Zu"): %s",
 		       sfd->fd, opt->desc->major, opt->desc->minor,
 		       ip4_mreqn.mreq.imr_multiaddr,
 		       ip4_mreqn.mreq.imr_interface,
@@ -1465,7 +1465,7 @@ int xioapply_ip_add_source_membership(struct single *sfd, struct opt *opt) {
    ip4_mreq_src.imr_sourceaddr = sockaddr3.ip4.sin_addr;
    if (Setsockopt(sfd->fd, opt->desc->major, opt->desc->minor,
 		  &ip4_mreq_src, sizeof(ip4_mreq_src)) < 0) {
-      Error8("setsockopt(%d, %d, %d, {0x%08x,0x%08x,0x%08x}, "F_Zu"): %s",
+      Error8("setsockopt(%d, %ld, %ld, {0x%08x,0x%08x,0x%08x}, "F_Zu"): %s",
 	     sfd->fd, opt->desc->major, opt->desc->minor,
 	     htonl((uint32_t)ip4_mreq_src.imr_multiaddr.s_addr),
 	     ip4_mreq_src.imr_interface.s_addr,

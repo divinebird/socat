@@ -136,7 +136,7 @@ int _xioopen_ipdgram_listen(struct single *sfd,
 	 if (Setsockopt(sfd->fd, opt_so_reuseaddr.major,
 			opt_so_reuseaddr.minor, &reuseaddr.u_int, sizeof(reuseaddr.u_int))
 	     < 0) {
-	    Warn6("setsockopt(%d, %d, %d, {%d}, "F_Zd"): %s",
+	    Warn6("setsockopt(%d, %ld, %ld, {%d}, "F_Zd"): %s",
 		  sfd->fd, opt_so_reuseaddr.major,
 		  opt_so_reuseaddr.minor, reuseaddr.u_int, sizeof(reuseaddr.u_int),
 		  strerror(errno));

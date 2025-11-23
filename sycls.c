@@ -1556,7 +1556,7 @@ void *Realloc3(void *ptr, size_t size, size_t oldsize) {
       return result;
 #if WITH_DEVTESTS
    if (size > oldsize)
-      memset(result+oldsize, 0x55, size-oldsize);
+      memset((char *)result+oldsize, 0x55, size-oldsize);
 #endif /* WITH_DEVTESTS */
    return result;
 }

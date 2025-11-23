@@ -260,13 +260,13 @@ int sockname(int fd, FILE *outfile, char style) {
    rc = Getsockopt(fd, SOL_SOCKET, SO_PROTOTYPE,  &proto,         &optlen);
 #endif
    if (rc < 0) {
-      Notice5("getsocktop(%d, SOL_SOCKET, "
 #ifdef SO_PROTOCOL
-	    "SO_PROTOCOL"
+      Notice5("getsocktop(%d, SOL_SOCKET, SO_PROTOCOL, &%p, {"F_socklen"}): errno=%d (%s)",
+	      fd, &proto, optlen, errno, strerror(errno));
 #else
-	    "SO_PROTOTYPE"
+      Notice5("getsocktop(%d, SOL_SOCKET, SO_PROTOTYPE, &%p, {"F_socklen"}): errno=%d (%s)",
+	      fd, &proto, optlen, errno, strerror(errno));
 #endif
-	    ", &%p, {"F_socklen"}): errno=%d (%s)", fd, &proto, optlen, errno, strerror(errno));
    }
 #endif /* defined(SO_PROTOCOL) || defined(SO_PROTOTYPE) */
    optlen = sizeof(opttype);
