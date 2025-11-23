@@ -20452,6 +20452,62 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# SOCKS4 and SOCKS4A addresses had SIGSEGV when peer (socks server) resetted
+# connection
+NAME=SOCKS4_SIGSEGV
+case "$TESTS" in
+*%$N%*|*%functions%*|*%bugs%*|*%socks4%*|*%tcp%*|*%tcp4%*|*%ip4%*|*%socket%*|*%$NAME%*)
+TEST="$NAME: test for SOCKS4 SIGSEGV on RST"
+# Have a simple TCP server that immediately resets connection
+# Connect with a SOCKS4 address
+# When socat terminates with 1 or -1 the test succeeded.
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "IP4 TCP SOCKS4 LISTEN GOPEN " \
+		  "TCP4-LISTEN SOCKS4 GOPEN " \
+		  "socksport so-linger shut-close" \
+		  "tcp4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    newport tcp4 	# or whatever proto, or drop this line
+    CMD0="$TRACE $SOCAT $opts TCP4-L:$PORT,so-linger=0,shut-close /dev/null"
+    CMD1="$TRACE $SOCAT $opts /dev/null SOCKS4:localhost:localhost:9999,socksport=$PORT"
+    printf "test $F_n $TEST... " $N
+    $CMD0 >/dev/null 2>"${te}0" &
+    pid0=$!
+    waittcp4port $PORT 1
+    $CMD1 >"${tf}1" 2>"${te}1"
+    rc1=$?
+    kill $pid0 2>/dev/null; wait
+    if [ "$rc1" -lt -1 -o '(' "$rc1" -gt 1 -a "$rc1" -ne 255 ')' ]; then
+	$PRINTF "$FAILED (rc1=$rc1)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests

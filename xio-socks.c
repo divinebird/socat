@@ -439,6 +439,7 @@ int _xioopen_socks4_connect(struct single *sfd,
 	 if (Close(sfd->fd) < 0) {
 	    Info2("close(%d): %s", sfd->fd, strerror(errno));
 	 }
+	 break;
       }
       if (result == 0) {
 	 Msg(level, "read(): EOF during read of socks reply, peer might not be a socks4 server");

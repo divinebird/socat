@@ -21,6 +21,10 @@ Corrections:
 	with something like:
 	E getaddrinfo(...): Servname not supported for ai_socktype
 
+	SOCKS4 addresses could SIGSEGV when peer sent TCP-RST during initial
+	dialog.
+	Test: SOCKS4_SIGSEGV
+
 Testing:
 	A few tests required to be run in tty/pty.
 
