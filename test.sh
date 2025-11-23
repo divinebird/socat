@@ -10836,6 +10836,17 @@ TEST="$NAME: test the ioctl-void option"
 # process 2 opens it too and fails with "device or resource busy" only when the
 # previous ioctl was successful
 if ! eval $NUMCOND; then :;
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "PTY PIPE STDIO FILE" \
+		  "PTY PIPE STDIO FILE" \
+		  "link ioctl-void raw echo" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+
 elif [ -z "$TIOCEXCL" ]; then
     # we use the numeric value of TIOCEXL which is system dependent
     $PRINTF "test $F_n $TEST... ${YELLOW}no value of TIOCEXCL${NORMAL}\n" $N
@@ -10846,9 +10857,9 @@ tf="$td/test$N.stdout"
 te="$td/test$N.stderr"
 tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"
-CMD0="$TRACE $SOCAT $opts PTY,LINK=$tp pipe"
-CMD1="$TRACE $SOCAT $opts - file:$tp,ioctl-void=$TIOCEXCL,raw,echo=0"
-CMD2="$TRACE $SOCAT $opts - file:$tp,raw,echo=0"
+CMD0="$TRACE $SOCAT $opts PTY,LINK=$tp PIPE"
+CMD1="$TRACE $SOCAT $opts - FILE:$tp,ioctl-void=$TIOCEXCL,raw,echo=0"
+CMD2="$TRACE $SOCAT $opts - FILE:$tp,raw,echo=0"
 printf "test $F_n $TEST... " $N
 $CMD0 >/dev/null 2>"${te}0" &
 pid0=$!
@@ -10859,24 +10870,41 @@ sleep 1.0
 $CMD2 >/dev/null 2>"${te}2" </dev/null
 rc2=$?
 kill $pid0 $pid1 2>/dev/null; wait
-if ! echo "$da" |diff - "$tf" >/dev/null; then
-    $PRINTF "${YELLOW}phase 1 failed${NORMAL}\n"
-    echo "$CMD0 &"
-    echo "$CMD1"
-    echo "$da" |diff - "$tf"
-    cant
-elif [ $rc2 -eq 0 ]; then
-    $PRINTF "$FAILED: $TRACE $SOCAT:\n"
-    echo "$CMD0 &"
-    echo "$CMD1"
-    echo "$CMD2"
-    cat "${te}0" "${te}1" "${te}2"
-    failed
-else
-    $PRINTF "$OK\n"
-    if [ -n "$debug" ]; then cat "${te}0" "${te}1" "${te}2"; fi
-    ok
-fi
+    if [ $rc2 -eq 0 -a "$USER" != root ]; then
+	$PRINTF "$FAILED (rc2=$rc2, not excl)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	echo "$CMD2"
+	cat "${te}2" >&2
+	failed
+    elif [ $rc2 -eq 0 ]; then
+	# As root the exclude option does not appear to work
+	$PRINTF "${YELLOW}FAILED (rc2=$rc2, because root?)${NORMAL}\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD2"; fi
+	if [ "$DEBUG" ];   then cat "${te}2" >&2; fi
+	cant
+    elif ! echo "$da" |diff - "$tf" >$tdiff; then
+	$PRINTF "${FAILED} (diff)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	echo "$CMD2"
+	cat "${te}2" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	cant
+    else
+	$PRINTF "$OK\n"
+	if [ -n "$debug" ]; then cat "${te}0" "${te}1" "${te}2"; fi
+	ok
+    fi
 fi # NUMCOND, TIOCEXCL
 ;;
 esac
@@ -14788,7 +14816,7 @@ N=$((N+1))
 # to print an error message and exit with return code 1.
 # Up to version 1.7.4.2 this desired behaviour was found for most combinations,
 # however some fix in 1.7.4.3 degraded the overall result.
-# This group of tests checks all known compinations.
+# This group of tests checks all known combinations.
 while read entry method; do
 if [ -z "$entry" ] || [[ "$entry" == \#* ]]; then continue; fi
 NAME=$(toupper $method)_TO_$(toupper $entry)
@@ -14840,31 +14868,39 @@ esac
 echo "$da" |$CMD1 >"${tf}1" 2>"${te}1"
 rc1=$?
 [ "$pid0" ] && { kill $pid0 2>/dev/null; wait; }
-if [ $rc1 != 1 ]; then
-    $PRINTF "$FAILED (bad return code $rc1)\n"
-    if [ "$pid0" ]; then
+    if [ $rc1 = 0 -a $NAME=GOPEN_TO_DENIED -a $USER=root ]; then
+	# With root user test is useless
+	$PRINTF "${YELLOW}not with $USER${NORMAL}\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	cant
+    elif [ $rc1 != 1 ]; then
+	$PRINTF "$FAILED (rc1 $rc1 !=1)\n"
+	if [ "$pid0" ]; then
+	    echo "$CMD0 &"
+	    cat "${te}0" >&2
+	fi
+	echo "$CMD1"
+	cat "${te}1" >&2
+	failed
+    elif nerr=$(grep ' E ' "${te}1" |wc -l); test "$nerr" -ne 1; then
+      $PRINTF "$FAILED ($nerr error message(s) instead of 1)\n"
+      if [ "$pid0" ]; then
 	echo "$CMD0 &" >&2
 	cat "${te}0" >&2
-    fi
-    echo "$CMD1" >&2
-    cat "${te}1" >&2
-    failed
-elif nerr=$(grep ' E ' "${te}1" |wc -l); test "$nerr" -ne 1; then
-    $PRINTF "$FAILED ($nerr error message(s) instead of 1)\n"
-    if [ "$pid0" ]; then
-	echo "$CMD0 &" >&2
-	cat "${te}0" >&2
-    fi
-    echo "$CMD1" >&2
-    cat "${te}1" >&2
-    failed
-else
-    $PRINTF "$OK\n"
-    if [ "$VERBOSE" ]; then
-	if [ "$pid0" ]; then echo "$CMD0 &" >&2; fi
-	echo "$CMD1" >&2
-    fi
-    ok
+      fi
+      echo "$CMD1" >&2
+      cat "${te}1" >&2
+      failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then
+	    if [ "$pid0" ]; then echo "$CMD0 &" >&2; fi
+	    echo "$CMD1" >&2
+	fi
+	ok
 fi
 set +vx
 fi # NUMCOND

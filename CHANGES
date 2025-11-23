@@ -18,6 +18,8 @@ Testing:
 
 	More minor corrections of test.sh
 
+	A few tests fail when performed by almighty root, rate this as "cant".
+
 ####################### V 1.8.0.3:
 
 Security:
