@@ -33,6 +33,9 @@ Corrections:
 
 	Deactivated explicit printing of newline on empty READLINE input line.
 
+	When CREATE is used in read-only context it now refuses to truncate or
+	create file.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
