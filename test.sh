@@ -20404,6 +20404,57 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# Test if IP-RECV:17 SIGSEGV has been fixed
+NAME=IP_RECV_17
+case "$TESTS" in
+*%$N%*|*%root%*|*%functions%*|*%bugs%*|*%socket%*|*%ip4%*|*%$NAME%*)
+#*%internet%*|*%root%*|*%listen%*|*%fork%*|*%ip4%*|*%tcp4%*|*%bug%*|...
+TEST="$NAME: Test if IP-RECV:17 SIGSEGV has been fixed"
+# Invoke Socat with address IP-RECV:17
+# When it does not crash with SIGDEGV the test succeeded
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "Linux" \
+		  "root" \
+		  "" \
+		  "IP4 GOPEN" \
+		  "IP-RECV" \
+		  "" \
+		  "ip4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    CMD="$TRACE $SOCAT $opts IP-RECV:17!!/dev/null /dev/null"
+    printf "test $F_n $TEST... " $N
+    $CMD >"${tf}" 2>"${te}"
+    rc=$?
+    if [ "$rc" -eq 139 ]; then
+	$PRINTF "$FAILED (rc=$rc)\n"
+	echo "$CMD"
+	cat "${te}" >&2
+	failed
+    elif [ "$rc" -ne 0 ]; then
+	# The test could not run meaningfully
+	$PRINTF "$CANT\n"
+	if [ "$VERBOSE" ]; then echo "$CMD"; fi
+	if [ "$DEBUG" ];   then cat "${te}" >&2; fi
+	cant
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD &"; fi
+	if [ "$DEBUG" ];   then cat "${te}" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests

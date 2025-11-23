@@ -10,6 +10,10 @@ Corrections:
 	E execvp("", "", "arg1", "arg2", ...): No such file or directory
 	Test: EXEC_REALLOC
 
+	Socat crashed with addresses like IP-RECV:17 because some routine
+	assumed existance of a bind address as with UDP.
+	Test: IP_RECV_17
+
 Testing:
 	A few tests required to be run in tty/pty.
 
