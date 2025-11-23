@@ -1,4 +1,7 @@
 ﻿
+Corrections:
+	Fixed possible SIGSEGV after failed getprotobynumber_r() .
+
 Testing:
 	A few tests required to be run in tty/pty.
 
@@ -13,7 +16,7 @@ Testing:
 	Fixed some testing issues for MacOSX
 
 	Improved test.sh for systems without ping, without /etc/services, with
-	empty $USER
+	empty $USER .
 	Proposed by Maxim Cournoyer for GNU Guix
 
 	More minor corrections of test.sh
