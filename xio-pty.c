@@ -158,8 +158,27 @@ static int xioopen_pty(
 	    }
 	 }
 	 ptyname[0] = '\0'; strncat(ptyname, tn, MAXPTYNAMELEN-1);
+#if __sun__  || defined(_AIX)
+	 ttyfd = Open(tn, O_RDWR|O_NOCTTY, 0620);
+	 if (ttyfd >= 0)
+	    optfd = ttyfd;
+	 else
+	    optfd = ptyfd;
+#endif
       }
-      optfd= ptyfd;
+
+#ifdef I_PUSH
+	    /* Linux: I_PUSH def'd; pty: ioctl(, I_FIND, ...) -> -1 EINVAL */
+	    /* AIX:   I_PUSH def'd; pty: ioctl(, I_FIND, ...) -> 1 */
+	    /* SunOS: I_PUSH def'd; pty: ioctl(, I_FIND, ...) -> 0 */
+	    /* HP-UX: I_PUSH def'd; pty: ioctl(, I_FIND, ...) -> 0 */
+	    if (Ioctl(ttyfd, I_FIND, "ldterm\0") == 0) {
+	       Ioctl(ttyfd, I_PUSH, "ptem\0\0\0");	/* 0 */ /* padding for AdressSanitizer */
+	       Ioctl(ttyfd, I_PUSH, "ldterm\0");	/* 0 */
+	       Ioctl(ttyfd, I_PUSH, "ttcompat");	/* HP-UX: -1 */
+	    }
+#endif
+
    }
 #endif /* HAVE_DEV_PTMX || HAVE_DEV_PTC */
 

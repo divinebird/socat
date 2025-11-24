@@ -20508,6 +20508,49 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# Test PTY on Solaris (needs STREAMS)
+NAME=SOLARIS_PTY
+case "$TESTS" in
+*%$N%*|*%functions%*|*%pty%*|*%gopen%*|*%$NAME%*)
+TEST="$NAME: test explicit PTY (failed on Solaris)"
+# Create a PTY using Socat and apply a termios option;
+# when no error occurs the test succeeded.
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "PTY GOPEN" \
+		  "PTY GOPEN" \
+		  "link cfmakeraw" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tp="$td/test$N.pty"
+    CMD0="$TRACE $SOCAT $opts -t $(reltime 1) PTY,link=$tp,cfmakeraw /dev/null"
+    printf "test $F_n $TEST... " $N
+    $CMD0 >/dev/null 2>"${te}0"
+    rc0=$?
+    if [ "$rc0" -ne 0 ]; then
+	$PRINTF "$FAILED (rc=$rc0)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests

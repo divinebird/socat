@@ -30,6 +30,9 @@ Porting:
 	sign-extension console warnings on 32bit BSD systems.
 	And see htps://bugzilla.kernel.org/show_bug.cgi?id=42705 for discussion.
 
+	PTYs on Solaris require use of STREAMs.
+	Test: SOLARIS_PTY
+
 Testing:
 	A few tests required to be run in tty/pty.
 
