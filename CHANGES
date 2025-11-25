@@ -10,6 +10,8 @@ Testing:
 
 	test.sh: AIX grep understands [[:blank:]] but not \< \>
 
+	Fixed some testing issues for MacOSX
+
 ####################### V 1.8.0.3:
 
 Security:

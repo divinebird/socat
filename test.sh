@@ -107,7 +107,7 @@ UNAME=`uname`
 UNAME_R=`uname -r`
 [ "$DEFS" ] && echo "UNAME_R=\"$UNAME_R\"" >&2
 
-if ! type pkill >/dev/null 2>&1; then
+if ! type pkill >/dev/null 2>&1 || [ "$UNAME" = Darwin ]; then
     pkill () {
 	local FULL= PATT= SIG=
 	while [ "$1" ]; do
@@ -5405,7 +5405,12 @@ testserversec () {
     local proto="$9"	# protocol, for check of listen port
     local port="${10}"	# start client when this port is listening
     local expect="${11}"	# expected behaviour of client: 0..empty output; -1..error; *: any of these
-    local T="${12}";	[ -z "$T" ] && T=0
+    local T="${12}"
+    if [ -z "$T" -a "$UNAME" = Darwin ]; then
+	T=$val_t
+    else
+	T=0
+    fi
     local tf="$td/test$N.stdout"
     local te="$td/test$N.stderr"
     local tdiff1="$td/test$N.diff1"
@@ -15877,9 +15882,9 @@ elif ! cond=$(checkconds \
 		  "" \
 		  "" \
 		  "tee" \
-		  "STDIO SYSTEM STATS" \
-		  "STDIO SYSTEM" \
-		  "pty cfmakeraw" \
+		  "STDIO SHELL STATS" \
+		  "STDIO SHELL" \
+		  "" \
 		  "" ); then
     $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
@@ -20181,7 +20186,7 @@ else
     pid0=$!
     wait${proto}port $PORT
     [ "$TDEBUG" ] && echo "$(timestamp) starting CMD1" >>"${te}1"
-    eval $CMD1 2>>"${te}1" >>"${tf}0" &
+    eval $CMD1 2>>"${te}1" >>"${tf}0" </dev/null &
     pid1=$!
     i=$((6*SLOW)); while test $i -gt 0 && { wc -l "${tf}0" >>"${te}1"; test $(wc -l "${tf}0" |awk '{print($1);}') -lt 2; }; do echo relsleep-1 >>"${te}1"; relsleep 1; let --i; done
     relsleep $((2*SLOW))
