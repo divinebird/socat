@@ -40,9 +40,9 @@ usage() {
     $ECHO "options:"
     $ECHO "\t-h \t\tShow this help"
     $ECHO "\t-t <sec> \tBase for timeouts in seconds, default is automatically determined"
-    $ECHO "\t-v \t\tBe more verbose, show failed commands"
     $ECHO "\t-n <num> \tOnly perform test with given number"
     $ECHO "\t-N <num> \tOnly perform tests starting with given number"
+    $ECHO "\t-Z <num> \tOnly perform tests up to given number"
     $ECHO "\t-C \t\tClear/remove left over certificates from previous runs"
     $ECHO "\t-x \t\tShow commands executed, even when test succeeded"
     $ECHO "\t-d \t\tShow log output of commands, even when they did not fail (not yet completed)"
@@ -75,12 +75,14 @@ while [ "$1" ]; do
 	X-D)   DEFS="1" ;;
 	X-t?*) val_t="${1#-t}" ;;
 	X-t)   shift; val_t="$1" ;;
-	X-v)   VERBOSE=1 ;; 	# show commands
 	X-n?*) NUMCOND="test \$N -eq ${1#-n}" ;;
 	X-n)   shift; NUMCOND="test \$N -eq $1" ;;
-	X-N?*) NUMCOND="test \$N -gt ${1#-N}" ;;
+	X-N?*) NUMCOND="test \$N -ge ${1#-N}" ;;
 	X-N)   shift; NUMCOND="test \$N -ge $1" ;;
+	X-Z?*) NUMCOND="test \$N -le ${1#-N}" ;;
+	X-Z)   shift; NUMCOND="test \$N -le $1" ;;
 	X-C)   rm -f testcert*.conf testcert.dh testcli*.* testsrv*.* testalt.* ;;
+	X-x)   VERBOSE=1 ;; 	# show commands even when succeeded
 	X--internet|X-internet)	INTERNET=1 ;; 	# allow access to 3rd party Internet hosts
 	X--experimental) 	EXPERIMENTAL=1 ;;
 	X--expect-fail|X-expect-fail) OPT_EXPECT_FAIL=1; shift; EXPECT_FAIL="$1" ;;
@@ -163,7 +165,8 @@ if [ -z "$val_t" ]; then
     # Estimate the time Socat needs for an empty run
     sleep 0.5 	# immediately after build the first runs are extremely fast
     $SOCAT /dev/null /dev/null 	# populate caches
-    MILLIs=$(bash -c "time for _ in {1..3}; do $SOCAT -d0 $opts /dev/null /dev/null; done" 2>&1 |grep ^real |sed 's/.*m\(.*\)s.*/\1/' |tr -d ,.)
+    #MILLIs=$(bash -c "time for _ in {1..3}; do $SOCAT -d0 $opts /dev/null /dev/null; done" 2>&1 |grep ^real |sed 's/.*m\(.*\)s.*/\1/' |tr -d ,.)
+    MILLIs=$(bash -c "time for _ in {1..3}; do $SOCAT -d0 $opts /dev/null EXEC:\"/usr/bin/env bash -c /bin/true\"; done" 2>&1 |grep ^real |sed 's/.*m\(.*\)s.*/\1/' |tr -d ,.)
     while [ "${MILLIs:0:1}" = '0' ]; do MILLIs=${MILLIs##0}; done 	# strip leading '0' to avoid octal
     [ -z "$MILLIs" ] && MILLIs=1
     [ "$DEFS" ] && echo "MILLIs=\"$MILLIs\"" >&2
@@ -271,8 +274,8 @@ else
 	    else
 		INTERFACE="$(netstat -rn |grep -e "^default" -e "^0\.0\.0\.0" |awk '{print($8);}')"
 	    fi ;;
-	FreeBSD) INTERFACE="$(netstat -rn |grep -e "^default" -e "^0\.0\.0\.0" |awk '{print($4);}')" ;;
-	*)       INTERFACE="$(netstat -rn |grep -e "^default" -e "^0\.0\.0\.0" |awk '{print($4);}')" ;;
+	FreeBSD) INTERFACE="$(netstat -rn |grep -e "^default" -e "^0\.0\.0\.0" |head -n 1 |awk '{print($4);}')" ;;
+	*)       INTERFACE="$(netstat -rn |grep -e "^default" -e "^0\.0\.0\.0" |head -n 1 |awk '{print($4);}')" ;;
     esac
 fi
 [ "$DEFS" ] && echo "INTERFACE=\"$INTERFACE\"" >&2
@@ -329,7 +332,7 @@ tolower () {
     esac
 }
 
-# calculate the time i*MICROS, output as float number for us with -t
+# calculate the time i*MICROS, output as float number for use with -t
 reltime () {
     local n="$1"
     local S uS
@@ -582,6 +585,8 @@ fi
 [ -z "$TESTS" ] && TESTS="consistency functions filan"
 # use '%' as separation char
 TESTS="%$(echo " $TESTS " |tr ' ' '%')%"
+#echo "TESTS=\"$TESTS\"" >&2
+#echo "NUMCOND=\"$NUMCOND\"" >&2
 
 [ -z "$USER" ] && USER="$LOGNAME"	# HP-UX
 if [ -z "$TMPDIR" ]; then
@@ -1482,21 +1487,7 @@ checktcpport () {
 }
 
 waittcpport () {
-    local port="$1"
-    local logic="$2" 	# 0..wait until free; 1..wait until listening (default)
-    local timeout="$3"
-    while true; do
-#echo "timeout=\"$timeout\"" >&2
-	if [ "$logic" = 0 ]; then
-	    if checktcpport $1; then break; fi
-	else
-	    if ! checktcpport $1; then break; fi
-	fi
-	if [ $timeout -le 0 ]; then return 1; fi
-	sleep 1
-	let --timeout;
-    done
-    return 0;
+    waittcp4port "$@"
 }
 
 checktcp4port () {
@@ -1704,6 +1695,10 @@ waitsctp4port () {
     return 1
 }
 
+waitsctpport () {
+    waitsctp4port "$@"
+}
+
 # wait until a UDPLITE4 port is ready
 waitudplite4port () {
     local port="$1"
@@ -1796,6 +1791,10 @@ waitdccp4port () {
     $ECHO "!port $port timed out! \c" >&2
     set ${vx}vx
     return 1
+}
+
+waitdccpport () {
+    waitsctp4port "$@"
 }
 
 # check if a TCP6 port is in use
@@ -6163,22 +6162,25 @@ wait
 #
 if echo "$da" |diff - "$tf"> "$tdiff"; then
     $PRINTF "$OK\n"
-    if [ "$VERBOSE" ]; then
-        echo "  $TRACE $SOCAT $opts -T 10 -lpsocat2 FILE:/dev/null UNIX-CONNECT:\"$ts\"" 2>"$te2"
-	echo "  $TRACE $SOCAT $opts -lpsocat1 PTY,$PTYTYPE,pty-wait-slave,link=\"$tp\" UNIX-LISTEN:\"$ts\"" >&2
-	echo "  $TRACE $SOCAT -lpsocat3 $opts - file:\"$tp\",$PTYOPTS2" >&2
-    fi
+    if [ "$VERBOSE" ]; then echo "$TRACE $SOCAT $opts -lpsocat1 PTY,$PTYTYPE,pty-wait-slave,pty-interval=$val_t,link=\"$tp\" UNIX-LISTEN:\"$ts\"; rm -f "$tp""; fi
+    if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+    if [ "$VERBOSE" ]; then echo "$TRACE $SOCAT $opts -T 10 -lpsocat2 FILE:/dev/null UNIX-CONNECT:\"$ts\""; fi
+    if [ "$DEBUG" ];   then cat "${te}3" >&2; fi
+    if [ "$VERBOSE" ]; then echo "$TRACE $SOCAT -lpsocat3 $opts - FILE:\"$tp\",$PTYOPTS2"; fi
+    if [ "$DEBUG" ];   then cat "${te}4" >&2; fi
     ok
 else
-    $PRINTF "${YELLOW}FAILED${NORMAL}\n"
-    cat "$te1"
-    #cat "$te2"	# not of interest
-    cat "$te3"
-    cat "$te4"
-    cat "$tdiff"
+    $PRINTF "${YELLOW}FAILED (diff)${NORMAL}\n"
+    echo "($TRACE $SOCAT $opts -lpsocat1 PTY,$PTYTYPE,pty-wait-slave,pty-interval=$val_t,link="$tp" UNIX-LISTEN:"$ts" 2>"$te1"; rm -f "$tp") 2>/dev/null &"
+    cat "$te1" >&2
+    echo "( (waitfile "$ts" 1 100; echo "$da"; sleep 1) |$TRACE $SOCAT -lpsocat3 $opts - FILE:"$tp",$PTYOPTS2 >"$tf" 2>"$te3") &"
+    cat "$te3" >&2
+    echo "$TRACE $SOCAT $opts -lpsocat4 UNIX:"$ts" ECHO 2>"$te4""
+    cat "$te4" >&2
+    echo "// diff:" >&2
+    cat "$tdiff" >&2
     cant
 fi
-set +vx
 }
 
 NAME=PTMXWAITSLAVE
@@ -13576,6 +13578,9 @@ elif ! a=$(testfeats ip4 udp openssl); then
 elif ! a=$(testaddrs openssl-dtls-client); then
     $PRINTF "test $F_n $TEST... ${YELLOW}Address $a not available${NORMAL}\n" $N
     cant
+elif ! o=$(testoptions so-rcvtimeo); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}Option $o not available${NORMAL}\n" $N
+    cant
 elif ! runsip4 >/dev/null; then
     $PRINTF "test $F_n $TEST... ${YELLOW}IPv4 not available${NORMAL}\n" $N
     cant
@@ -15032,6 +15037,10 @@ esac
 N=$((N+1))
 
 
+# Above tests introduced with 1.7.4.4
+#==============================================================================
+# Below tests introduced with 1.7.4.5
+
 # Test preservation of packet boundaries from Socat to sub processes of
 # various kind and back to Socat via socketpair with socket type datagram.
 # (EXECSOCKETPAIRPACKETS SYSTEMSOCKETPAIRPACKETS)
@@ -15350,6 +15359,10 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# Above tests introduced with 1.7.4.5
+#==============================================================================
+# Below tests introduced with 1.8.0.0
 
 while read KEYW FEAT RUNS ADDR IPPORT; do
 if [ -z "$KEYW" ] || [[ "$KEYW" == \#* ]]; then continue; fi
@@ -16186,7 +16199,7 @@ if [ $rc0b -eq 1 ] && grep -q -e "Address already in use" -e "Address in use" "$
     if [ "$DEBUG" ];   then cat "${te}0b" >&2; fi
     ok
 #elif grep -q "accept: \(Connection\|Operation\) timed out" "${te}0b"; then
-elif grep -q "accept: .* timed out" "${te}0b"; then
+elif grep "accept: .* timed out" "${te}0b" >/dev/null; then
     # FreeBSD, Solaris do not seem to need SO_REUSEADDR with TCP at all
     $PRINTF "$CANT\n"
     if [ "$VERBOSE" ]; then echo "$CMD0a &"; fi
@@ -18393,7 +18406,7 @@ else
     tdiff="$td/test$N.diff"
     da="test$N $(date) $RANDOM"
     CMD0="$TRACE $SOCAT $opts UNIX-LISTEN:$ts,reuseaddr EXEC:./socks4echo.sh"
-    CMD1="$TRACE ./socat-chain.sh $opts - SOCKS4::32.98.76.54:32109,socksuser=nobody UNIX:$ts"
+    CMD1="$TRACE ./socat-chain.sh $(echo $opts|sed 's/--experimental//g') - SOCKS4::32.98.76.54:32109,socksuser=nobody UNIX:$ts"
     printf "test $F_n $TEST... " $N
     $CMD0 >/dev/null 2>"${te}0" &
     pid0=$!
@@ -18460,8 +18473,8 @@ else
     te="$td/test$N.stderr"
     tdiff="$td/test$N.diff"
     da="test$N $(date) $RANDOM"
-    CMD0="$TRACE ./socat-chain.sh $opts PTY,link=$tp SSL-L,cert=testsrv.pem,verify=0 SOCKETPAIR"
-    CMD1="$TRACE ./socat-chain.sh $opts - SSL,cafile=testsrv.crt,commonname=localhost $tp,cfmakeraw"
+    CMD0="$TRACE ./socat-chain.sh $(echo $opts|sed 's/--experimental//g') PTY,link=$tp SSL-L,cert=testsrv.pem,verify=0 SOCKETPAIR"
+    CMD1="$TRACE ./socat-chain.sh $(echo $opts|sed 's/--experimental//g') - SSL,cafile=testsrv.crt,commonname=localhost $tp,cfmakeraw"
     printf "test $F_n $TEST... " $N
     $CMD0 >/dev/null 2>"${te}0" &
     pid0=$!
@@ -18531,7 +18544,7 @@ else
     newport tcp4
     PORT1=$PORT
     CMD0="$TRACE $SOCAT $opts -lp server TCP-LISTEN:$PORT0 PIPE"
-    CMD1="./socat-mux.sh $opts TCP-LISTEN:$PORT1 TCP-CONNECT:$LOCALHOST:$PORT0"
+    CMD1="./socat-mux.sh $(echo $opts|sed 's/--experimental//g') TCP-LISTEN:$PORT1 TCP-CONNECT:$LOCALHOST:$PORT0"
     CMD2="$TRACE $SOCAT $opts -lp client STDIO TCP:$LOCALHOST:$PORT1"
     da_a="test$N $(date) $RANDOM"
     da_b="test$N $(date) $RANDOM"
@@ -18629,8 +18642,8 @@ else
     te="$td/test$N.stderr"
     tdiff="$td/test$N.diff"
     newport tcp4
-    CMD0="$TRACE ./socat-broker.sh $OPTS TCP4-LISTEN:$PORT"
-    CMD1="$TRACE $SOCAT $OPTS - TCP:$LOCALHOST:$PORT"
+    CMD0="$TRACE ./socat-broker.sh $(echo $opts|sed 's/--experimental//g') TCP4-LISTEN:$PORT"
+    CMD1="$TRACE $SOCAT $opts - TCP:$LOCALHOST:$PORT"
     da_a="test$N $(date) $RANDOM"
     da_b="test$N $(date) $RANDOM"
     printf "test $F_n $TEST... " $N
@@ -18690,6 +18703,10 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# Above tests introduced with 1.8.0.0
+#==============================================================================
+# Below tests introduced with 1.8.0.1
 
 # Socat 1.8.0.0 with addresses of type RECVFROM and option fork entered a
 # loop that was only stopped by FD exhaustion cause by FD leak, when the
@@ -19290,9 +19307,9 @@ DCCP-CONNECT               dccp4     PORT
 "
 
 
-# Above tests introduced before or with 1.8.0.1
+# Above tests introduced with 1.8.0.1
 #==============================================================================
-# Below test introduced with 1.8.0.2
+# Below tests introduced with 1.8.0.2
 
 # Test the readline.sh file overwrite vulnerability
 NAME=READLINE_SH_OVERWRITE
@@ -19351,9 +19368,9 @@ esac
 N=$((N+1))
 
 
-# Above test introduced with 1.8.0.2
+# Above tests introduced with 1.8.0.2
 #==============================================================================
-# Below tests introduced with 1.8.0.3 (or later)
+# Below tests introduced with 1.8.0.3
 
 # Test the SOCKS5-CONNECT and SOCKS5-LISTEN addresses with IPv4
 for SUFFIX in CONNECT LISTEN; do
@@ -19974,6 +19991,70 @@ PROXY   tcp  CONNECT 127.0.0.1:80        proxyport=\$PORT,crlf            TCP-L 
 
 #------------------------------------------------------------------------------
 
+# Test the fork and max-children options with CONNECT addresses
+
+# Function and script for fractional seconds (BSD date lacks it)
+export FRACS=
+if test $(date +%N) != N; then
+    FRACS=DATE
+elif test "$(perl -MTime::HiRes=gettimeofday -MPOSIX=strftime -e '($s,$us) = gettimeofday(); printf "%06d\n", $us')" != ""; then
+    FRACS=PERL
+elif test "$(python -c'import time; print(time.time())' |sed 's/.*\.//')" != ""; then
+    FRACS=PTYHON
+fi
+
+# Shell code to output a time stamp
+TIMESTAMP_SH="    case \"X\$FRACS\" in
+	XDATE)
+	    date \"+%Y/%m/%d %H:%M:%S.%N\" ;;
+	XPERL)
+	    echo -n \$(date \"+%Y/%m/%d %H:%M:%S.\")
+	    perl -MTime::HiRes=gettimeofday -MPOSIX=strftime -e '(\$s,\$us) = gettimeofday(); printf \"%06d\n\", \$us' ;;
+	XPYTHON)
+	    date +%Y/%m/%d\" \"%H:%M:%S.\$(python -c'import time; print(time.time())' |sed 's/.*\.//') ;;
+	X*) date \"+%Y/%m/%d %H:%M:%S.5000\" ;;
+    esac
+"
+# Use it in function
+eval "timestamp () { $TIMESTAMP_SH }"
+# Use it in script
+cat >timestamp <<__EOF__
+#! /usr/bin/env bash
+$TIMESTAMP_SH
+__EOF__
+chmod a+x timestamp
+
+# Script for reading from a file system based queue
+cat >./queue.sh <<'__EOF__'
+#! /usr/bin/env bash
+[ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] $@" >&2
+d="$1"
+t="$2"
+rc=0
+shopt -s nullglob
+f="$(ls "$d" |head -1)"
+if test "$f"; rc=$?; test $rc -eq 0; then
+    # Queue is not empty; lock package (file)
+    [ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] $@: $f" >&2
+    if mkdir "$d/.$f.d" && test -f "$d/$f"; rc=$?; test $rc -eq 0; then
+	[ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] $@: processing $f" >&2
+	cat  "$d/$f"
+	rm "$d/$f"
+	rmdir "$d/.$f.d"
+    else
+	[ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] $@: $f already locked" >&2
+	exit 1; 	# first message is in progress
+    fi
+else
+    [ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] $@: empty" >&2
+fi
+[ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] rc=$rc relsleep $t" >&2
+relsleep $t
+[ "$TDEBUG" ] && echo "$(timestamp) queue.sh[$$] rc=$rc" >&2
+exit $rc
+__EOF__
+chmod a+x ./queue.sh
+
 while read ADDR proto CSUFF CPARMS COPTS SADDR SOPTS PIPE SLOW; do
 if [ -z "$ADDR" ] || [[ "$ADDR" == \#* ]]; then continue; fi
 
@@ -20000,7 +20081,6 @@ case "X$SOPTS" in
     X-) SOPTS= ;;
 esac
 
-# Test the fork and max-children options with CONNECT addresses
 NAME=${CNAME}_MAXCHILDREN
 case "$TESTS" in
 *%$N%*|*%functions%*|*%$addr%*|*%$proto%*|*%${proto}4%*|*%ip4%*|*%listen%*|*%socket%*|*%fork%*|*%maxchildren%*|*%$NAME%*)
@@ -20008,11 +20088,12 @@ TEST="$NAME: $ADDR with fork,max-children"
 # Start a reader process that transfers received data to an output file;
 # run a sending client that forks at most 2 parallel child processes that
 # transfer data from a simple directory queue to the reader but afterwards
-# hang some time to prevent more child process.
+# hang some time to prevent more child processes.
 # After the first two transfers write the third record directly to the file;
 # a little later the Socat mechanism puts a 4th record.
 # When the 4 records in the output file have the expected order the test
 # succeeded.
+
 if ! eval $NUMCOND; then :
 elif ! cond=$(checkconds \
 		  "" \
@@ -20025,32 +20106,36 @@ elif ! cond=$(checkconds \
     $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
 else
-#    newport $proto
-#echo "PORT=$PORT CPARMS=$CPARMS" >&2
     tf="$td/test$N.stdout"
     te="$td/test$N.stderr"
     tdiff="$td/test$N.diff"
     tQ="$td/test$N.q"
     ext=q.y.f. 	# some unusual extension to prevent from deleting wrong file
     da="test$N $(date) $RANDOM"
+    export TDEBUG=		# set to 1 for timing info
     CMD0="$TRACE $SOCAT $opts -lp reader $SADDR:$PORT,$SOPTS,pf=2,reuseaddr,fork $PIPE"
-    CMD1="$TRACE $SOCAT $opts -4 $CADDR:$LOCALHOST:$CPARMS,fork,max-children=2,interval=$(relsecs $((2*SLOW))),$COPTS SHELL:'shopt\ -s\ nullglob;\ F=\$(ls -1 $tQ|grep .$ext\\\$|head -n 1);\ test\ \"\$F\"\ ||\ exit;\ cat\ $tQ/\$F;\ mv\ -i\ $tQ/\$F\ $tQ/.\$F;\ sleep\ $(relsecs $((5*SLOW)) )'!!-"
+    CMD1="$TRACE $SOCAT $opts -4 $CADDR:$LOCALHOST:$CPARMS,fork,max-children=2,interval=$(relsecs SLOW),$COPTS EXEC:\"./queue.sh $tQ $((6*SLOW))\"!!-"
     printf "test $F_n $TEST... " $N
-    # create data for the generator
+    # create queue data for the generator
     mkdir -p $tQ
     echo "$da 1" >$tQ/01.$ext
     echo "$da 2" >$tQ/02.$ext
     echo "$da 4" >$tQ/04.$ext
+    [ "$TDEBUG" ] && echo "$(timestamp) val_t=$val_t SLOW=$SLOW" >>"${te}1"
+    [ "$TDEBUG" ] && echo "$(timestamp) starting CMD0" >>"${te}1"
     eval "$CMD0" 2>"${te}0" &
     pid0=$!
-    relsleep $((1*SLOW))
-    eval $CMD1 2>"${te}1" >>"${tf}0" &
+    wait${proto}port $PORT
+    [ "$TDEBUG" ] && echo "$(timestamp) starting CMD1" >>"${te}1"
+    eval $CMD1 2>>"${te}1" >>"${tf}0" &
     pid1=$!
-    relsleep $((4*SLOW))
-#date +%Y/%m/%d" "%H:%M:%S.%N
+    i=$((6*SLOW)); while test $i -gt 0 && { wc -l "${tf}0" >>"${te}1"; test $(wc -l "${tf}0" |awk '{print($1);}') -lt 2; }; do echo relsleep-1 >>"${te}1"; relsleep 1; let --i; done
+    relsleep $((2*SLOW))
+    [ "$TDEBUG" ] && echo "$(timestamp) created message 3 externally" >>"${te}1"
     echo "$da 3" >>"${tf}0"
-    relsleep $((4*SLOW))
-    kill $(childpids -r $pid0) $pid0 $(childpids -r $pid1) $pid1 2>/dev/null
+    relsleep $((6*SLOW))
+    kill $(childpids -r $pid0) $(childpids -r $pid1) 2>/dev/null
+    kill $pid0 $pid1 2>/dev/null
     wait 2>/dev/null
     if ! test -e "${tf}0" || ! test -s "${tf}0"; then
 	$PRINTF "$FAILED\n"
@@ -20093,7 +20178,7 @@ PROXY   tcp  CONNECT 127.0.0.1:80 proxyport=\$PORT,crlf            TCP-L  crlf  
 # detto IP6
 
 
-# Above test introduced with 1.8.0.3
+# Above tests introduced with 1.8.0.3
 #==============================================================================
 # Below tests introduced later
 
@@ -20209,6 +20294,11 @@ fi
 #listFAIL=$(cat "$td/failed.lst" |xargs echo)
 #numFAIL="$(wc -l "$td/failed.lst" |awk '{print($1);}')"
 
+if [ "$OPTS" ] && [ -s "$td/failed.unexp" ]; then
+    echo "MICROS=\"$MICROS\"" >&2
+    echo "val_t=\"$val_t\"" >&2
+fi
+
 ! test -s "$td/failed.unexp"
 exit
 
@@ -20297,7 +20387,6 @@ else
 	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
 	ok
     fi
-    result
 fi # NUMCOND
  ;;
 esac

@@ -2,6 +2,10 @@
 Testing:
 	A few tests required to be run in tty/pty.
 
+	test.sh: New option -Z, tests only up to this number.
+
+	test.sh: Many corrections.
+
 ####################### V 1.8.0.3:
 
 Security:
