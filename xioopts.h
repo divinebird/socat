@@ -153,7 +153,7 @@ enum e_func {
 
 #define GROUP_FD	0x00000001	/* everything applicable to a fd */
 #define GROUP_FIFO	0x00000002
-#define GROUP_CHR	0x00000004 	/* not yet used? */
+#define GROUP_CHR	0x00000004 	/* not yet used */
 #define GROUP_BLK	0x00000008
 #define GROUP_REG	0x00000010
 #define GROUP_FILE GROUP_REG
@@ -183,21 +183,23 @@ enum e_func {
 
 #define GROUP_IP_UDP	0x01000000 	/* not yet used? */
 #define GROUP_IP_TCP	0x02000000
-#define GROUP_IP_SOCKS	0x04000000	/* for socks4(a), socks5 */
+#define GROUP_IP_SOCKS	0x04000000	/* for socks4(a) clients */
+#define GROUP_IP_SOCKS4	0x04000000
 #define GROUP_OPENSSL	0x08000000
 
 #define GROUP_PROCESS	0x10000000	/* a process related option */
 #define GROUP_APPL	0x20000000	/* option handled by data loop */
 #define GROUP_HTTP	0x40000000	/* any HTTP client */
+#define GROUP_REMOTE	0x80000000	/* for remote clients like socks */
 
 /* Keep condition consistent with xio.h:groups_t! */
 #if WITH_POSIXMQ || WITH_SCTP || WITH_DCCP || WITH_UDPLITE
-/* The following groups are not expected on systems without uint64_t */
-#define GROUP_POSIXMQ	((groups_t)0x0100000000ULL)
-#define GROUP_IP_SCTP	((groups_t)0x0200000000ULL)
-#define GROUP_IP_DCCP	((groups_t)0x0400000000ULL)
+/* The following groups are only expected on systems with uint64_t */
+#define GROUP_POSIXMQ	 ((groups_t)0x0100000000ULL)
+#define GROUP_IP_SCTP	 ((groups_t)0x0200000000ULL)
+#define GROUP_IP_DCCP	 ((groups_t)0x0400000000ULL)
 #define GROUP_IP_UDPLITE ((groups_t)0x0800000000ULL)
-#define GROUP_ALL	((groups_t)0x0fffffffffULL) 	/* OMG... for 32bit systems */
+#define GROUP_ALL	 ((groups_t)0x0fffffffffULL) 	/* ULL for 32bit systems */
 #else /* !(WITH_POSIXMQ || WITH_SCTP || WITH_DCCP || WITH_UDPLITE) */
 #define GROUP_POSIXMQ	0
 #define GROUP_IP_SCTP	0
@@ -776,7 +778,8 @@ enum e_optcode {
 #ifdef SO_USE_IFBUFS
    OPT_SO_USE_IFBUFS,
 #endif /* SO_USE_IFBUFS */
-#if 1 || defined(WITH_SOCKS4)
+#if defined(WITH_SOCKS4) || defined(WITH_SOCKS5)
+   OPT_SOCKSPASS,
    OPT_SOCKSPORT,
    OPT_SOCKSUSER,
 #endif

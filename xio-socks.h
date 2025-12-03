@@ -23,6 +23,7 @@ struct socks4u {
 
 extern const struct optdesc opt_socksport;
 extern const struct optdesc opt_socksuser;
+extern const struct optdesc opt_sockspass;
 
 extern const struct addrdesc xioaddr_socks4_connect;
 extern const struct addrdesc xioaddr_socks4a_connect;

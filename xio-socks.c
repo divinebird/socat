@@ -14,10 +14,11 @@
 
 #define SOCKSPORT "1080"
 
-#if WITH_SOCKS4 || WITH_SOCKS4A
+#if WITH_SOCKS4 || WITH_SOCKS4A || WITH_SOCKS5
 
 #include "xio-socks.h"
 
+#if WITH_SOCKS4 || WITH_SOCKS4A
 
 enum {
    SOCKS_CD_GRANTED = 90,
@@ -30,8 +31,15 @@ enum {
 
 static int xioopen_socks4_connect(int argc, const char *argv[], struct opt *opts, int xioflags, xiofile_t *fd, const struct addrdesc *addrdesc);
 
+#endif /* WITH_SOCKS4 || WITH_SOCKS4A */
+
 const struct optdesc opt_socksport = { "socksport", NULL, OPT_SOCKSPORT, GROUP_IP_SOCKS, PH_LATE, TYPE_STRING, OFUNC_SPEC };
 const struct optdesc opt_socksuser = { "socksuser", NULL, OPT_SOCKSUSER, GROUP_IP_SOCKS, PH_LATE, TYPE_NAME, OFUNC_SPEC };
+#if WITH_SOCKS5
+const struct optdesc opt_sockspass = { "sockspass", NULL, OPT_SOCKSPASS, GROUP_IP_SOCKS, PH_LATE, TYPE_NAME, OFUNC_SPEC };
+#endif /* WITH_SOCKS5 */
+
+#if WITH_SOCKS4 || WITH_SOCKS4A
 
 const struct addrdesc xioaddr_socks4_connect = { "SOCKS4", 3, xioopen_socks4_connect, GROUP_FD|GROUP_SOCKET|GROUP_SOCK_IP4|GROUP_SOCK_IP6|GROUP_IP_TCP|GROUP_IP_SOCKS|GROUP_CHILD|GROUP_RETRY, 0, 0, 0 HELP(":<socks-server>:<host>:<port>") };
 
@@ -271,7 +279,6 @@ static int xioopen_socks4_connect(
 }
 
 #endif /* WITH_SOCKS4 || WITH_SOCKS4A */
-#if WITH_SOCKS4 || WITH_SOCKS4A || WITH_SOCKS5
 
 int _xioopen_opt_socksport(
 	struct opt *opts,
@@ -297,7 +304,6 @@ int _xioopen_opt_socksport(
    return 0;
 }
 
-#endif /* WITH_SOCKS4 || WITH_SOCKS4A || WITH_SOCKS5 */
 #if WITH_SOCKS4 || WITH_SOCKS4A
 
 int _xioopen_socks4_init(
@@ -504,5 +510,8 @@ int _xioopen_socks4_connect(struct single *sfd,
 
    return STAT_OK;
 }
+
 #endif /* WITH_SOCKS4 || WITH_SOCKS4A */
+
+#endif /* WITH_SOCKS4 || WITH_SOCKS4A || WITH_SOCKS5 */
 

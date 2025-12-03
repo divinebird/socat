@@ -21,6 +21,10 @@ Features:
 	interactive shell.
 	Test: INTERACTIVE_SHELL
 
+	Added SOCKS5 client user,password authentication with (old socks4)
+	option socksuser and new option sockspass
+	Test: SOCKS5_USER_PASS
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 

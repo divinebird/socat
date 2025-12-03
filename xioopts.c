@@ -108,10 +108,16 @@ bool xioopts_ignoregroups;
 #  define IF_UDPLITE(a,b)
 #endif
 
-#if WITH_SOCKS4
-#  define IF_SOCKS4(a,b) {a,b},
+#if WITH_SOCKS4 || WITH_SOCKS4A || WITH_SOCKS5
+#  define IF_SOCKS(a,b) {a,b},
 #else
-#  define IF_SOCKS4(a,b)
+#  define IF_SOCKS(a,b)
+#endif
+
+#if WITH_SOCKS5
+#  define IF_SOCKS5(a,b) {a,b},
+#else
+#  define IF_SOCKS5(a,b)
 #endif
 
 #if WITH_PROXY
@@ -1741,8 +1747,9 @@ const struct optname optionnames[] = {
 	IF_SOCKET ("sockopt-listen",	&opt_setsockopt_listen)
 	IF_SOCKET ("sockopt-sock",	&opt_setsockopt_socket)
 	IF_SOCKET ("sockopt-string",	&opt_setsockopt_string)
-	IF_SOCKS4 ("socksport",	&opt_socksport)
-	IF_SOCKS4 ("socksuser",	&opt_socksuser)
+	IF_SOCKS5 ("sockspass",	&opt_sockspass)
+	IF_SOCKS  ("socksport",	&opt_socksport)
+	IF_SOCKS  ("socksuser",	&opt_socksuser)
 	IF_SOCKET ("socktype",	&opt_so_type)
 #if defined(HAVE_STRUCT_IP_MREQ_SOURCE) && defined(IP_ADD_SOURCE_MEMBERSHIP)
 	IF_IP     ("source-membership",	&opt_ip_add_source_membership)
@@ -4291,16 +4298,16 @@ int applyopts_flags(struct opt *opts, groups_t group, flags_t *result) {
 
 /* set the FD_CLOEXEC fcntl if the options do not set it to 0 */
 int applyopts_cloexec(int fd, struct opt *opts) {
-   bool docloexec = 1;
+   bool cloexec = 1;
 
    if (!opts)  return 0;
 
-   retropt_bool(opts, OPT_O_CLOEXEC, &docloexec);
-   if (docloexec) {
+   retropt_bool(opts, OPT_O_CLOEXEC, &cloexec);
+   Info2("setting FD_CLOEXEC on FD %d to %d", fd, cloexec);
+
       if (Fcntl_l(fd, F_SETFD, FD_CLOEXEC) < 0) {
 	 Warn2("fcntl(%d, F_SETFD, FD_CLOEXEC): %s", fd, strerror(errno));
       }
-   }
    return 0;
 }
 

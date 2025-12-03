@@ -45,7 +45,7 @@ usage() {
     $ECHO "\t-Z <num> \tOnly perform tests up to given number"
     $ECHO "\t-C \t\tClear/remove left over certificates from previous runs"
     $ECHO "\t-x \t\tShow commands executed, even when test succeeded"
-    $ECHO "\t-d \t\tShow log output of commands, even when they did not fail (not yet completed)"
+    $ECHO "\t-d \t\tShow log output of commands, even when they did not fail (not yet complete)"
     $ECHO "\t-D \t\tOutput some platform/system specific defines (variables)"
     $ECHO "\t--internet \tAllow tests that send packets to Internet"
     $ECHO "\t--experimental \tApply --experimental option to Socat"
@@ -2127,12 +2127,12 @@ if [ "$INTERNET" ]; then
 	HAVEDNS=
     elif type nslookup >/dev/null 2>&1; then
 	if ! nslookup server-4.dest-unreach.net. |grep '^Name:' >/dev/null 2>&1; then
-	    echo "$0: Option --internet but broken DNS (cannot resolve server-4.dest-unreach.net)" >&2
+	    echo "$0: Option --internet but broken DNS (cannot resolve server-4.dest-unreach.net, might be blocked by ISP)" >&2
 	    HAVEDNS=
 	fi
     elif type host >/dev/null 2>&1; then
 	if ! host server-4.dest-unreach.net. |grep "has address" >/dev/null 2>&1; then
-	    echo "$0: Option --internet but broken DNS (cannot resolve server-4.dest-unreach.net)" >&2
+	    echo "$0: Option --internet but broken DNS (cannot resolve server-4.dest-unreach.net, might be blocked by ISP)" >&2
 	    HAVEDNS=
 	fi
     fi
@@ -4533,26 +4533,30 @@ tdiff="$td/test$N.diff"
 da="test$N $(date) $RANDOM"; da="$da$($ECHO '\r')"
 # we have a normal tcp echo listening - so the socks header must appear in answer
 newport tcp4 	# provide free port number in $PORT
-CMD2="$TRACE $SOCAT $opts TCP4-L:$PORT,$REUSEADDR EXEC:\"./socks4a-echo.sh\""
-CMD="$TRACE $SOCAT $opts - SOCKS4A:$LOCALHOST:localhost:32109,pf=ip4,socksport=$PORT",socksuser="nobody"
+CMD0="$TRACE $SOCAT $opts TCP4-L:$PORT,$REUSEADDR EXEC:\"./socks4a-echo.sh\""
+CMD1="$TRACE $SOCAT $opts - SOCKS4A:$LOCALHOST:localhost:32109,pf=ip4,socksport=$PORT",socksuser="nobody"
 printf "test $F_n $TEST... " $N
-eval "$CMD2 2>\"${te}1\" &"
-pid=$!	# background process id
+eval "$CMD0 2>\"${te}0\" &"
+pid0=$!	# background process id
 waittcp4port $PORT 1
-echo "$da" |$CMD >$tf 2>"${te}2"
-if ! echo "$da" |diff - "$tf" >"$tdiff"; then
+echo "$da" |$CMD1 >"${tf}1" 2>"${te}1"
+if ! echo "$da" |diff - "${tf}1" >"$tdiff"; then
     $PRINTF "$FAILED: $TRACE $SOCAT:\n"
-    echo "$CMD2 &"
-    echo "$CMD"
-    cat "${te}1"
-    cat "${te}2"
-    cat "$tdiff"
+    echo "$CMD0 &"
+    cat "${te}0" >&2
+    echo "$CMD1"
+    cat "${te}1" >&2
+    echo "// diff:" >&2
+    cat "$tdiff" >&2
     failed
-else
-   $PRINTF "$OK\n"
-   if [ -n "$debug" ]; then cat "${te}1" "${te}2"; fi
-   ok
-fi
+  else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	ok
+  fi
 kill $pid 2>/dev/null
 wait
 fi ;; # NUMCOND, feats
@@ -18540,7 +18544,7 @@ N=$((N+1))
 # Test the socat-chain.sh script with SOCKS4 over UNIX-socket
 NAME=SOCAT_CHAIN_SOCKS4
 case "$TESTS" in
-*%$N%*|*%functions%*|*%scripts%*|*%socat-chain%*|*%listen%*|*%fork%*|*%ip4%*|*%tcp4%*|*%unix%*|*%socks4%*|*%socket%*|*%$NAME%*)
+*%$N%*|*%functions%*|*%scripts%*|*%socat-chain%*|*%listen%*|*%fork%*|*%ip4%*|*%tcp4%*|*%unix%*|*%socks%*|*%socks4%*|*%socket%*|*%$NAME%*)
 TEST="$NAME: test socat-chain.sh with SOCKS4 over UNIX-socket"
 # Run a socks4 server on UNIX-listen
 # Connect with socat-chain.sh; check if data transfer is correct
@@ -20285,6 +20289,7 @@ else
     [ "$TDEBUG" ] && echo "$(timestamp) starting CMD1" >>"${te}1"
     eval $CMD1 2>>"${te}1" >>"${tf}0" </dev/null &
     pid1=$!
+    waitfile "${tf}0" 1 5
     i=$((6*SLOW)); while test $i -gt 0 && { wc -l "${tf}0" >>"${te}1"; test $(wc -l "${tf}0" |awk '{print($1);}') -lt 2; }; do echo relsleep-1 >>"${te}1"; relsleep 1; let --i; done
     relsleep $((2*SLOW))
     [ "$TDEBUG" ] && echo "$(timestamp) created message 3 externally" >>"${te}1"
@@ -20846,7 +20851,6 @@ else
     te="$td/test$N.stderr"
     tdiff="$td/test$N.diff"
     da="test$N $(date) $RANDOM"
-    newport tcp4 	# or whatever proto, or drop this line
     CMD0="$TRACE $SOCAT $opts - SHELL,pty,setsid,ctty,cfmakeraw"
     printf "test $F_n $TEST... " $N
     { $ECHO "cat"; sleep 0.1; $ECHO "$da"; } |$CMD0 >"${tf}0" 2>"${te}0"
@@ -20947,6 +20951,72 @@ fi # NUMCOND
  ;;
 esac
 N=$((N+1))
+
+
+# Test the SOCKS5 client username+password authentication
+NAME=SOCKS5_USER_PASS
+case "$TESTS" in
+*%$N%*|*%functions%*|*%bugs%*|*%socks5%*|*%socks%*|*%tcp%*|*%tcp4%*|*%ip%*|*%ip4%*|*%socket%*|*%$NAME%*)
+TEST="$NAME: test the SOCKS5 client username+password authentication"
+# Run the very special socks5server-auth.sh script under a Socat listener that
+# checks auth against hardcoded values and, on success, echoes futher data
+# Run Socat with SOCK5 client with username and password authentication and
+# send a data record; when the record is echoed the test succeeded.
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "socks5server-auth.sh" \
+		  "IP4 TCP LISTEN EXEC STDIO SOCKS5" \
+		  "TCP4-L EXEC STDOUT SOCKS5" \
+		  "socksport socksuser sockspass" \
+		  "tcp4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    newport tcp4 	# or whatever proto, or drop this line
+    CMD0="$TRACE $SOCAT $opts TCP4-L:$PORT EXEC:./socks5server-auth.sh"
+    CMD1="$TRACE $SOCAT $opts - SOCKS5:$LOCALHOST:127.0.0.1:80,socksport=$PORT,socksuser=nobody,sockspass=s3cr3t"
+    printf "test $F_n $TEST... " $N
+    $CMD0 >/dev/null 2>"${te}0" &
+    pid0=$!
+    waittcp4port $PORT 1
+    echo "$da" |$CMD1 >"${tf}1" 2>"${te}1"
+    rc1=$?
+    kill $pid0 2>/dev/null; wait
+    if [ "$rc1" -ne 0 ]; then
+	$PRINTF "$FAILED (rc1=$rc1)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	failed
+    elif ! echo "$da" |diff - "${tf}1" >$tdiff; then
+	$PRINTF "$FAILED (diff)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 
 #>>>
 

@@ -844,6 +844,7 @@ int _xioopen_connect(struct single *sfd, union sockaddr_union *us, size_t uslen,
 
    if (sfd->para.socket.connect_timeout.tv_sec  != 0 ||
        sfd->para.socket.connect_timeout.tv_usec != 0) {
+      Info1("Setting O_NONBLOCK on FD %d for handling connect-timeout", sfd->fd);
       fcntl_flags = Fcntl(sfd->fd, F_GETFL);
       Fcntl_l(sfd->fd, F_SETFL, fcntl_flags|O_NONBLOCK);
    }

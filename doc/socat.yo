@@ -1147,6 +1147,8 @@ dit(bf(tt(SOCKS5-CONNECT:<socks-server>:<target-host>:<target-port>)))
    Option groups: link(FD)(GROUP_FD), link(SOCKET)(GROUP_SOCKET), link(IP4)(GROUP_IP4), link(IP6)(GROUP_IP6), link(TCP)(GROUP_TCP), link(CHILD)(GROUP_CHILD), link(RETRY)(GROUP_RETRY)nl()
    Useful options:
    link(socksport)(OPTION_SOCKSPORT),
+   link(socksuser)(OPTION_SOCKSUSER),
+   link(sockspass)(OPTION_SOCKSPASS),
    link(sourceport)(OPTION_SOURCEPORT),
    link(pf)(OPTION_PROTOCOL_FAMILY),
    link(retry)(OPTION_RETRY)nl()
@@ -2364,10 +2366,14 @@ label(OPTION_SNDBUF_LATE)dit(bf(tt(sndbuf-late=<bytes>)))
 label(OPTION_SNDLOWAT)dit(bf(tt(sndlowat=<bytes>)))
    Specifies the minimum number of bytes in the send buffer until the socket
    layer will send the data to <bytes> [link(int)(TYPE_INT)].
-label(OPTION_PROTOCOL_FAMILY)dit(bf(tt(pf=<string>)))
-   Forces the use of the specified IP version or protocol. <string> can be
-   something like "ip4" or "ip6". The resulting value is
-   used as first argument to the code(socket()) or code(socketpair()) calls.
+label(OPTION_PROTOCOL_FAMILY)dit(bf(tt(protocol-family=<string>)), bf(tt(pf=<string>)))
+   pf means protocol family, sometimes called communication domain or address
+   family.
+   It forces the use of the specified IP version or protocol. <string> can be
+   a number or something like "ip4" (meaning 2) or "ip6" (meaning 10).
+   The resulting value is used as first argument to the code(socket()) or
+   code(socketpair()) calls, and in the field code(ai_family) in the
+   code(getaddrinfo()) hints.
    This option affects address resolution and the required syntax of bind and
    range options.
 label(OPTION_SO_TYPE)dit(bf(tt(socktype=<type>)))
@@ -2873,6 +2879,9 @@ label(OPTION_SOCKSPORT)dit(bf(tt(socksport=<tcp service>)))
 label(OPTION_SOCKSUSER)dit(bf(tt(socksuser=<user>)))
    Sends the <user> [link(string)(TYPE_STRING)] in the username field to the
    socks server. Default is the actual user name ($LOGNAME or $USER) (link(example)(EXAMPLE_OPTION_SOCKSUSER)).
+label(OPTION_SOCKSPASS)dit(bf(tt(sockspass=<string>)))
+   Sends the given password [link(string)(TYPE_STRING)] on username,password
+   authentication to the socks5 server.
 enddit()
 
 startdit()enddit()nl()
