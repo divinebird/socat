@@ -705,7 +705,7 @@ static int xioparse_single(
 #endif /* WITH_GOPEN */
       } else {
 	 Error1("unknown device/address \"%s\"", token);
-	 /*!!! free something */
+	 /*! free something */
 	 return -1;
       }
    }

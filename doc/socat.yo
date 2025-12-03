@@ -1198,13 +1198,15 @@ label(ADDRESS_STDOUT)dit(bf(tt(STDOUT)))
    Option groups: link(FD)(GROUP_FD) (link(TERMIOS)(GROUP_TERMIOS),link(REG)(GROUP_REG),link(SOCKET)(GROUP_SOCKET)) nl()
    See also: link(FD)(ADDRESS_FD)
 label(ADDRESS_SHELL)dit(bf(tt(SHELL:<shell-command>)))
+dit(bf(tt(SHELL)))
    Forks a sub process that establishes communication with its parent process
    and invokes the specified program with the configured shell ($SHELL).
    Note that <shell-command> [link(string)(TYPE_STRING)] must
-   not contain ',' or "!!", and that shell meta characters may have to be
+   not contain ',' or "!!", and that ':' and shell meta characters may have to be
    protected.
    After successful program start, socat() writes data to stdin of the 
    process and reads from its stdout.nl()
+   When invoked without parameter, this opens an interactive shell.
    Option groups: link(FD)(GROUP_FD),link(SOCKET)(GROUP_SOCKET),link(EXEC)(GROUP_EXEC),link(FORK)(GROUP_FORK),link(TERMIOS)(GROUP_TERMIOS) nl()
    Useful options:
    link(path)(OPTION_PATH),
@@ -4209,6 +4211,22 @@ listens for incoming TCP connections on port 7777. For each accepted
 connection, invokes a shell. This shell has its stdin and stdout directly
 connected to the TCP socket (link(nofork)(OPTION_NOFORK)).  The shell starts filan and lets it print the socket addresses to
 stderr (your terminal window).
+
+
+mancommand(\.LP)
+mancommand(\.nf)
+mancommand(\fBsocat \\)
+mancommand(\.RS)
+mancommand(\fBSTDIO,cfmakeraw \\ 
+	SHELL,pty,setsid,ctty,stderr\fP)
+mancommand(\.RE)
+mancommand(\.fi)
+
+htmlcommand(<hr><div class="shell">socat &#x5C;
+    STDIO,cfmakeraw &#x5C;
+    SHELL,pty,setsid,ctty,stderr</div>)
+
+creates a shell in the current terminal that provides job control, history etc.
 
 
 mancommand(\.LP)

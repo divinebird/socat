@@ -4115,7 +4115,7 @@ int applyopt_spec(
 		int mytty;
 		/* this code idea taken from ssh/pty.c: make pty controlling term. */
 		if ((mytty = Open("/dev/tty", O_NOCTTY, 0640)) < 0) {
-			Warn1("open(\"/dev/tty\", O_NOCTTY, 0640): %s", strerror(errno));
+			Info1("open(\"/dev/tty\", O_NOCTTY, 0640): %s", strerror(errno));
 		} else {
 			/*0 Info1("open(\"/dev/tty\", O_NOCTTY, 0640) -> %d", mytty);*/
 #ifdef TIOCNOTTY

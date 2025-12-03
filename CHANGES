@@ -17,6 +17,10 @@ Features:
 	Test: TUN_MTU
 	Feature proposed by Baldur Gislason
 
+	Address SHELL now can be used without argument to provide an
+	interactive shell.
+	Test: INTERACTIVE_SHELL
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 

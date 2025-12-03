@@ -20821,6 +20821,59 @@ fi ;; # NUMCOND, feats
 esac
 N=$((N+1))
 
+
+# Test SHELL without argument as interactive shell
+NAME=INTERACTIVE_SHELL
+case "$TESTS" in
+*%$N%*|*%functions%*|*shell%*|*%$NAME%*)
+TEST="$NAME: Test SHELL without argument"
+# Run Socat with address SHELL without argument but in pty and new session;
+# send 'tty' command and check if its output is differing from test.sh tty.
+# When the values differ the test succeeded.
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "tty" \
+		  "STDIO SHELL" \
+		  "STDOUT SHELL" \
+		  "pty setsid ctty cfmakeraw" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    newport tcp4 	# or whatever proto, or drop this line
+    CMD0="$TRACE $SOCAT $opts - SHELL,pty,setsid,ctty,cfmakeraw"
+    printf "test $F_n $TEST... " $N
+    { $ECHO "cat"; sleep 0.1; $ECHO "$da"; } |$CMD0 >"${tf}0" 2>"${te}0"
+    rc0=$?
+    if [ "$rc0" -ne 0 ]; then
+	$PRINTF "$FAILED (rc=$rc0)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	failed
+    elif ! echo "$da" |diff - "${tf}0" >$tdiff; then
+	$PRINTF "$FAILED (diff)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests
