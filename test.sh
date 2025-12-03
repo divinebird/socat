@@ -21018,6 +21018,58 @@ esac
 N=$((N+1))
 
 
+# Test if o-append can be disabled on GOPEN
+NAME=GOPEN_NO_APPEND
+case "$TESTS" in
+*%$N%*|*%functions%*|*%bugs%*|*%open%*|*%$NAME%*)
+TEST="$NAME: try GOPEN with o_append=0"
+# Write short garbage to a file;
+# overwrite it with a defined record using GOPEN,o-append=0;
+# when the file only contains the record the test succeeded
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "STDIO GOPEN" \
+		  "STDIN GOPEN" \
+		  "o-append" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    CMD0="$TRACE $SOCAT $opts -u STDIN GOPEN:\"${tf}0\",o-append=0"
+    printf "test $F_n $TEST... " $N
+    echo XXXXXXXXXXXXXXXXXXXXXXXXXXXXX >"${tf}0"
+    echo "$da" |$CMD0 >/dev/null 2>"${te}0"
+    rc0=$?
+    if [ "$rc0" -ne 0 ]; then
+	$PRINTF "$FAILED (rc0=$rc0)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	failed
+    elif ! echo "$da" |diff - "${tf}0" >$tdiff; then
+	$PRINTF "$FAILED (diff)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests

@@ -72,6 +72,10 @@ Corrections:
 	in decimal position of nanoseconds).
 	Thanks to David Šmíd for reporting and fixing this issue.
 
+	Address GOPEN per default applies the O_APPEND flag; however, the
+	option o-append=0 had no effect.
+	Test: GOPEN_NO_APPEND
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
