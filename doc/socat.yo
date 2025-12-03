@@ -830,7 +830,9 @@ label(ADDRESS_POSIXMQ_BIDIRECTIONAL)dit(bf(tt(POSIXMQ-BIDIRECTIONAL:/mqueue)))
 dit(bf(tt(POSIXMQ:/mqueue)))
    Opens or creates the specified POSIX message queue in read and/or write mode
    depending on context, then reads and/or writes messages (packets).
-   In bidirectional mode this is just another echo service.nl()
+   In bidirectional mode this is just another echo service. POSIXMQ refuses
+   bidirectional mode to prevent unwanted flushing of queue; use
+   POSIXMQ-BIDIRECTIONAL when needed.nl()
    See link(POSIXMQ-READ)(ADDRESS_POSIXMQ_READ) and
    link(POSIXMQ-SEND)(ADDRESS_POSIXMQ_SEND) for more info.
 

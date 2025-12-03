@@ -73,6 +73,12 @@ static int xioopen_posixmq(
 		return STAT_NORETRY;
 	}
 
+	if (addrdesc == &xioaddr_posixmq_bidir &&
+	    dirs == XIO_RDWR &&
+	    !strcasecmp(argv[0], "POSIXMQ")) {
+		Error("Keyword \"POSIXMQ\" in bidirectional mode might unwanted flush the queue; use \"POSIXMQ-BIDIRECTIONAL\" to confirm usage");
+	}
+
 	name = argv[1];
 
 	retropt_bool(opts, OPT_FORK, &dofork);

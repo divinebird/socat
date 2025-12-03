@@ -28,6 +28,9 @@ Corrections:
 	Option posixmq-priority had been implemented as boolean and thus only
 	the values 0 or 1 were applied.
 
+	Address POSIXMQ now refuses bidirectional mode to prevent unwanted
+	flushing of queue; use POSIXMQ-BIDIRECTIONAL when needed.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.
