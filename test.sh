@@ -9048,7 +9048,7 @@ esac
 N=$((N+1))
 
 
-# use the INTERFACE address on a tun/tap device and transfer data fully
+# Use the INTERFACE address on a tun/tap device and transfer data fully
 # transparent 
 NAME=TUNINTERFACE
 case "$TESTS" in
@@ -9057,11 +9057,12 @@ TEST="$NAME: pass data through tun interface using INTERFACE"
 #idea: create a TUN interface and send a raw packet on the interface side.
 # It should arrive unmodified on the tunnel side.
 if ! eval $NUMCOND; then :;
-elif ! feat=$(testfeats ip4 tun interface) || ! runsip4 >/dev/null; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}$feat not available${NORMAL}\n" $N
-    cant
-elif [ $(id -u) -ne 0 -a "$withroot" -eq 0 ]; then
-    $PRINTF "test $F_n $TEST... ${YELLOW}must be root${NORMAL}\n" $N
+elif ! cond=$(checkconds "" "root" "" \
+			 "IP4 TUN INTERFACE PIPE STDIO" \
+			 "TUN INTERFACE PIPE STDIO" \
+			 "iff-up tun-type tun-name" \
+			 "ip4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
     cant
 else
 tf="$td/test$N.stdout"
@@ -20747,6 +20748,76 @@ else
     fi
 fi # NUMCOND
  ;;
+esac
+N=$((N+1))
+
+
+# Test the interface-mtu option on a TUN interface
+NAME=TUN_MTU
+case "$TESTS" in
+*%$N%*|*%functions%*|*%tun%*|*%interface%*|*%mtu%*|*%root%*|*%$NAME%*)
+TEST="$NAME: Test the interface-mtu option on a TUN interface"
+#idea: create a TUN interface and change its MTU using the if-mtu option.
+# Check if the MTU changed
+if ! eval $NUMCOND; then :;
+elif ! cond=$(checkconds "" "root" "ip" \
+			 "TUN INTERFACE PIPE STDIO" \
+			 "TUN INTERFACE PIPE STDIO" \
+			 "iff-up tun-type tun-name if-mtu" \
+			 "ip4" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    numCANT=$((numCANT+1))
+    listCANT="$listCANT $N"
+else
+tf="$td/test$N.stdout"
+te="$td/test$N.stderr"
+tdiff="$td/test$N.diff"
+tl="$td/test$N.lock"
+MTU=888
+TUNNET=10.255.255
+TUNNAME=tun9
+CMD0="$TRACE $SOCAT $opts -u -L $tl TUN:$TUNNET.1/24,iff-up=1,tun-type=tun,tun-name=$TUNNAME,if-mtu=$MTU /dev/null"
+CMD1="ip link show $TUNNAME |grep ' mtu ' |sed 's/.* mtu \([1-9][0-9]*\).*/\1/'"
+printf "test $F_n $TEST... " $N
+$CMD0 2>"${te}1" &
+pid0="$!"
+#waitinterface "$TUNNAME"
+relsleep 1
+ISMTU=$(bash -c "$CMD1") 2>"${te}1"
+rc1=$?
+#echo ISMTU=$ISMTU >&2
+kill $pid0 2>/dev/null
+wait
+if [ "$rc1" -ne 0 ]; then
+    $PRINTF "$FAILED (rc1=$rc1):\n"
+    echo "$CMD0 &"
+    cat "${te}0" >&2
+    echo "$CMD1"
+    cat "${te}1" >&2
+    numFAIL=$((numFAIL+1))
+    listFAIL="$listFAIL $N"
+    namesFAIL="$namesFAIL $NAME"
+elif ! [ "$MTU" = "$ISMTU" ]; then
+    $PRINTF "$FAILED (setting)\n"
+    echo "$CMD0 &"
+    cat "${te}0" >&2
+    echo "$CMD1"
+    cat "${te}1" >&2
+    echo "// setting: expected MTU $MTU, but it is $ISMTU" >&2
+    numFAIL=$((numFAIL+1))
+    listFAIL="$listFAIL $N"
+    namesFAIL="$namesFAIL $NAME"
+else
+    $PRINTF "$OK\n"
+    if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+    if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+    if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+    if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+    numOK=$((numOK+1))
+    listOK="$listOK $N"
+    namesOK="$namesOK $NAME"
+fi
+fi ;; # NUMCOND, feats
 esac
 N=$((N+1))
 

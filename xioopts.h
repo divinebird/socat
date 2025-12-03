@@ -215,7 +215,8 @@ enum e_func {
    conflicts. */
 /* optcode's */
 enum e_optcode {
-   OPT_ADDRESS_FAMILY = 1,
+   OPT_ACCEPT_TIMEOUT = 1,	/* listening socket */
+   OPT_ADDRESS_FAMILY,
    OPT_AI_ADDRCONFIG, 	/* getaddrinfo() */
    OPT_AI_ALL, 		/* getaddrinfo() */
    OPT_AI_PASSIVE, 	/* getaddrinfo() */
@@ -390,6 +391,7 @@ enum e_optcode {
    OPT_IMAXBEL,		/* termios.c_iflag */
    OPT_INLCR,		/* termios.c_iflag */
    OPT_INPCK,		/* termios.c_iflag */
+   OPT_INTERFACE_MTU,
    OPT_INTERVALL,
    OPT_IPV6_AUTHHDR,
    OPT_IPV6_DSTOPTS,
@@ -478,16 +480,9 @@ enum e_optcode {
    OPT_IXANY,		/* termios.c_iflag */
    OPT_IXOFF,		/* termios.c_iflag */
    OPT_IXON,		/* termios.c_iflag */
-   OPT_ACCEPT_TIMEOUT,	/* listening socket */
    OPT_LOCKFILE,
    OPT_LOWPORT,
    OPT_MAX_CHILDREN,
-#if WITH_POSIXMQ
-   OPT_POSIXMQ_FLUSH,
-   OPT_POSIXMQ_MAXMSG,
-   OPT_POSIXMQ_MSGSIZE,
-   OPT_POSIXMQ_PRIORITY,
-#endif
 #ifdef NLDLY
 #  ifdef NL0
    OPT_NL0,		/* termios.c_oflag */
@@ -619,6 +614,12 @@ enum e_optcode {
    OPT_PERM_LATE,
    OPT_PIPES,
    /*OPT_PORT,*/
+#if WITH_POSIXMQ
+   OPT_POSIXMQ_FLUSH,
+   OPT_POSIXMQ_MAXMSG,
+   OPT_POSIXMQ_MSGSIZE,
+   OPT_POSIXMQ_PRIORITY,
+#endif
    OPT_PROMPT,		/* readline */
    OPT_PROTOCOL,	/* 6=TCP, 17=UDP */
    OPT_PROTOCOL_FAMILY,	/* 1=PF_UNIX, 2=PF_INET, 10=PF_INET6 */

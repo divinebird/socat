@@ -941,6 +941,15 @@ if test "$WITH_INTERFACE"; then
    AC_DEFINE(WITH_INTERFACE)
 fi
 
+if test "$WITH_INTERFACE" || test "$WITH_TUN"; then
+   AC_CHECK_HEADERS(asm/types.h)
+   AC_CHECK_HEADER(linux/rtnetlink.h, AC_DEFINE(HAVE_LINUX_RTNETLINK_H), [], [AC_INCLUDES_DEFAULT
+	#if HAVE_ASM_TYPES_H
+	#include <asm/types.h>
+	#endif])
+fi
+
+
 AC_MSG_CHECKING(whether to include system call tracing)
 AC_ARG_ENABLE(sycls, [  --disable-sycls         disable system call tracing],
 	      [case "$enableval" in

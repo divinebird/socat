@@ -689,6 +689,9 @@ const struct optname optionnames[] = {
 #ifdef SO_BINDTODEVICE
 	IF_SOCKET ("if",	&opt_so_bindtodevice)
 #endif
+#if HAVE_LINUX_RTNETLINK_H
+	IF_INTERFACE("if-mtu", 		&opt_interface_mtu)
+#endif
 	IF_INTERFACE("iff-allmulti",	&opt_iff_allmulti)
 #ifdef IFF_AUTOMEDIA
 	IF_INTERFACE("iff-automedia",	&opt_iff_automedia)
@@ -735,6 +738,9 @@ const struct optname optionnames[] = {
 	IF_TERMIOS("inpck",	&opt_inpck)
 #ifdef SO_BINDTODEVICE
 	IF_SOCKET ("interface",	&opt_so_bindtodevice)
+#endif
+#if HAVE_LINUX_RTNETLINK_H
+	IF_INTERFACE("interface-mtu", 	&opt_interface_mtu)
 #endif
 	IF_RETRY  ("interval",	&opt_intervall)
 	IF_RETRY  ("intervall",	&opt_intervall)

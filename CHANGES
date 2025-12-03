@@ -12,6 +12,11 @@ Features:
 
 	Added option ipv6-multicast-loop (ipv6-mcloop, mcloop6).
 
+	Added option interface-mtu (if-mtu) to set the MTU of TUN and INTERFACE
+	addresses.
+	Test: TUN_MTU
+	Feature proposed by Baldur Gislason
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 

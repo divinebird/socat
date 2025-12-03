@@ -1342,6 +1342,7 @@ label(ADDRESS_TUN)dit(bf(tt(TUN[:<if-addr>/<bits>])))
    link(tun-device)(OPTION_TUN_DEVICE),
    link(tun-name)(OPTION_TUN_NAME),
    link(tun-type)(OPTION_TUN_TYPE),
+   link(interface-mtu)(OPTION_INTERFACE_MTU),
    link(iff-no-pi)(OPTION_IFF_NO_PI),
    link(netns)(OPTION_NETNS)nl()
    See also:
@@ -3507,6 +3508,8 @@ label(OPTION_IFF_AUTOMEDIA)dit(bf(tt(iff-automedia)))
    Sets the AUTOMEDIA flag of the TUN device.
 label(OPTION_IFF_DYNAMIC)dit(bf(tt(iff-dynamic)))
    Sets the DYNAMIC flag of the TUN device.
+label(OPTION_INTERFACE_MTU)dit(bf(tt(interface-mtu=<num> (if-mtu=<num>))))
+   Sets the interfaces MTU using the netlink interface.
 enddit()
 
 startdit()enddit()nl()
