@@ -2,6 +2,8 @@
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 
+	Fixed minor issues with child process counter.
+
 Testing:
 	A few tests required to be run in tty/pty.
 
