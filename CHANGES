@@ -25,6 +25,11 @@ Corrections:
 	dialog.
 	Test: SOCKS4_SIGSEGV
 
+Porting:
+	Changed Ioctl() request from int to unsigned long to prevent ioctl
+	sign-extension console warnings on 32bit BSD systems.
+	And see htps://bugzilla.kernel.org/show_bug.cgi?id=42705 for discussion.
+
 Testing:
 	A few tests required to be run in tty/pty.
 

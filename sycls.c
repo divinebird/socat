@@ -689,14 +689,17 @@ int Flock(int fd, int operation) {
 }
 #endif /* HAVE_FLOCK */
 
-int Ioctl(int d, int request, void *argp) {
+/* Note that `request` is `int` in POSIX, but it is `unsigned long` for some
+   OSes e.g. Linux and OpenBSD.  This matters in some cases where truncation
+   would happen, so define it as `unsigned long` here. */
+int Ioctl(int d, unsigned long request, void *argp) {
    int retval, _errno;
    if (!diag_in_handler) diag_flush();
 #if WITH_SYCLS
    if (argp > (void *)0x10000) {	/* fuzzy...*/
-      Debug4("ioctl(%d, 0x%x, %p{%lu})", d, request, argp, *(unsigned long *)argp);
+      Debug7("ioctl(%d, 0x%lx, %p{0x%02x %02x %02x %02x})", d, request, argp, *(uint8_t *)argp, ((uint8_t *)argp)[1], ((uint8_t *)argp)[2], ((uint8_t *)argp)[3]);
    } else {
-      Debug3("ioctl(%d, 0x%x, 0x%p)", d, request, argp);
+      Debug3("ioctl(%d, 0x%lx, 0x%p)", d, request, argp);
    }
 #endif /* WITH_SYCLS */
    retval = ioctl(d, request, argp);
@@ -712,11 +715,14 @@ int Ioctl(int d, int request, void *argp) {
    return retval;
 }
 
-int Ioctl_int(int d, int request, int arg) {
+/* Note that `request` is `int` in POSIX, but it is `unsigned long` for some
+   OSes e.g. Linux and OpenBSD.  This matters in some cases where truncation
+   would happen, so define it as `unsigned long` here. */
+int Ioctl_int(int d, unsigned long request, int arg) {
    int retval, _errno;
    if (!diag_in_handler) diag_flush();
 #if WITH_SYCLS
-   Debug3("ioctl(%d, 0x%x, %d)", d, request, arg);
+   Debug3("ioctl(%d, 0x%lx, %d)", d, request, arg);
 #endif /* WITH_SYCLS */
    retval = ioctl(d, request, arg);
    _errno = errno;
