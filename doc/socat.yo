@@ -915,7 +915,8 @@ label(ADDRESS_SCTP_CONNECT)dit(bf(tt(SCTP-CONNECT:<host>:<port>)))
    link(pf)(OPTION_PROTOCOL_FAMILY),
    link(connect-timeout)(OPTION_CONNECT_TIMEOUT),
    link(tos)(OPTION_TOS),
-   link(mtudiscover)(OPTION_MTUDISCOVER),
+   link(mtudiscover)(OPTION_IP_MTU_DISCOVER),
+   link(mtudiscover6)(OPTION_IPV6_MTU_DISCOVER),
    link(sctp-maxseg)(OPTION_SCTP_MAXSEG),
    link(sctp-nodelay)(OPTION_SCTP_NODELAY),
    link(nonblock)(OPTION_O_NONBLOCK),
@@ -1271,7 +1272,8 @@ label(ADDRESS_TCP_CONNECT)dit(bf(tt(TCP:<host>:<port>)))
    link(bind)(OPTION_BIND),
    link(pf)(OPTION_PROTOCOL_FAMILY),
    link(tos)(OPTION_TOS),
-   link(mtudiscover)(OPTION_MTUDISCOVER),
+   link(mtudiscover)(OPTION_IP_MTU_DISCOVER),
+   link(mtudiscover6)(OPTION_IPV6_MTU_DISCOVER),
    link(mss)(OPTION_MSS),
    link(nodelay)(OPTION_TCP_NODELAY),
    link(nonblock)(OPTION_O_NONBLOCK),
@@ -2508,8 +2510,8 @@ COMMENT(   x00 end of option list
    x07 record route
    x0804 stream ID
    x44 internet timestamp)
-label(OPTION_MTUDISCOVER)dit(bf(tt(mtudiscover=<0|1|2>)))
-   Takes 0, 1, 2 to never, want, or always use path MTU discover on this
+label(OPTION_IP_MTU_DISCOVER)dit(bf(tt(ip-mtu-discover=<0|1|2>, mtudiscover=<0|1|2>)))
+   Takes 0, 1, 2 to never, want, or always use path MTU discover on the IPv4
    socket. 
 COMMENT(label(OPTION_HRDINCL)dit(bf(tt(ip-hdrincl)))
    Tell the raw socket that the application data includes the IP header.)
@@ -2709,6 +2711,9 @@ label(OPTION_IPV6_RECVTCLASS)dit(bf(tt(ipv6-recvtclass)))
 label(OPTION_IPV6_MULTICAST_LOOP)
 dit(bf(tt(ipv6-multicast-loop[=<bool>], mcloop6[=<bool>])))
    Specifies if outgoing multicast traffic should also loop back to the interface.
+label(OPTION_IPV6_MTU_DISCOVER)dit(bf(tt(ipv6-mtu-discover=<0|1|2>, mtudiscover6=<0|1|2>)))
+   Takes 0, 1, 2 to never, want, or always use path MTU discover on the IPv6
+   socket.
 enddit()
 
 startdit()enddit()nl()

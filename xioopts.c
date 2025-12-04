@@ -894,6 +894,11 @@ const struct optname optionnames[] = {
 #endif
 #ifdef IPV6_MULTICAST_LOOP
 	IF_IP6    ("ipv6-mcloop",		&opt_ipv6_multicast_loop)
+#endif
+#ifdef IPV6_MTU_DISCOVER
+	IF_IP     ("ipv6-mtu-discover",	&opt_ipv6_mtu_discover)
+#endif
+#ifdef IPV6_MULTICAST_LOOP
 	IF_IP6    ("ipv6-multicast-loop",	&opt_ipv6_multicast_loop)
 #endif
 #ifdef IPV6_PKTINFO
@@ -1066,6 +1071,9 @@ const struct optname optionnames[] = {
 #endif
 #ifdef IP_MTU_DISCOVER
 	IF_IP     ("mtudiscover",	&opt_ip_mtu_discover)
+#endif
+#ifdef IPV6_MTU_DISCOVER
+	IF_IP     ("mtudiscover6",	&opt_ipv6_mtu_discover)
 #endif
 	IF_INTERFACE("multicast",	&opt_iff_multicast)
 	IF_IP     ("multicast-if",	&opt_ip_multicast_if)

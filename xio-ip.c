@@ -48,6 +48,9 @@ const struct optdesc opt_ip_recverr = { "ip-recverr", "recverr",   OPT_IP_RECVER
 #ifdef IP_MTU_DISCOVER
 const struct optdesc opt_ip_mtu_discover={"ip-mtu-discover","mtudiscover",OPT_IP_MTU_DISCOVER,GROUP_SOCK_IP,PH_PASTSOCKET,TYPE_INT,OFUNC_SOCKOPT,SOL_IP,IP_MTU_DISCOVER };
 #endif
+#ifdef IPV6_MTU_DISCOVER
+const struct optdesc opt_ipv6_mtu_discover={"ipv6-mtu-discover","mtudiscover6",OPT_IP_MTU_DISCOVER,GROUP_SOCK_IP,PH_PASTSOCKET,TYPE_INT,OFUNC_SOCKOPT,SOL_IPV6,IPV6_MTU_DISCOVER };
+#endif
 #ifdef IP_MTU
 const struct optdesc opt_ip_mtu     = { "ip-mtu",     "mtu",       OPT_IP_MTU,     GROUP_SOCK_IP, PH_PASTSOCKET, TYPE_INT, OFUNC_SOCKOPT, SOL_IP, IP_MTU };
 #endif
@@ -371,7 +374,7 @@ static int xioip_getaddrinfo_devtests(
 	 (service?htons(atoi(service)):0);
       keep_hardcoded_records[count_hardcoded_records++] = *res;
       return 0;
-#endif /* !WITH_IP6 */
+#endif /* WITH_IP6 */
 
 #if WITH_IP4 && WITH_IP6
    } else if (!strcmp(node, "localhost-4-6")) {
@@ -456,7 +459,7 @@ int _xiogetaddrinfo(const char *node, const char *service,
    size_t nodelen;
 #if HAVE_GETADDRINFO
    struct addrinfo hints = {0};
-#else /* HAVE_PROTOTYPE_LIB_getipnodebyname || nothing */
+#else
    struct hostent *host;
 #endif
    bool restore_proto = false;

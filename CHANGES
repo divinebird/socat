@@ -25,6 +25,9 @@ Features:
 	option socksuser and new option sockspass
 	Test: SOCKS5_USER_PASS
 
+	Added option ipv6-mtu-discover.
+	Thanks to Ondřej Martinek for sending the patch.
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 
