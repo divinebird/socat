@@ -6,6 +6,10 @@ Features:
 
 	Added option termios-setflags (setflags) to set the termios tcflags.
 
+	Added address TEXT that takes a string from command line as input data;
+	output is sent to STDOUT.
+	Test: TEXT_STDOUT
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 

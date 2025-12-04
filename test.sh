@@ -20699,6 +20699,56 @@ esac
 N=$((N+1))
 
 
+# Test the TEXT address with its reverse to STDOUT
+NAME=TEXT_STDOUT
+case "$TESTS" in
+*%$N%*|*%functions%*|*%text%*|*%stdout%*|*%pipe%*|*%$NAME%*)
+TEST="$NAME: TEXT address with STDOUT"
+# Invoke Socat with a TEXT and check if the output is correct
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "TEXT PIPE" \
+		  "TEXT PIPE" \
+		  "" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="$(echo test$N $(date) $RANDOM |tr ':' '.')"
+    newport tcp4 	# or whatever proto, or drop this line
+    CMD0="$TRACE $SOCAT $opts TEXT:\"$da\n\" PIPE"
+    printf "test $F_n $TEST... " $N
+    eval "$CMD0" >${tf} 2>"${te}0"
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+	$PRINTF "$FAILED (rc=$rc)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	failed
+    elif ! echo "$da" |diff - "${tf}" >$tdiff; then
+	$PRINTF "$FAILED (diff)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
 #>>>
 
 # end of common tests

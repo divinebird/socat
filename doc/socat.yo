@@ -779,6 +779,18 @@ label(ADDRESS_STALL)dit(bf(tt(STALL)))
    part never gets ready for writing data. This might be useful for testing and
    for some special scenarios.
 
+label(ADDRESS_TEXT)dit(bf(tt(TEXT:<string>)))
+   The text provided as parameter is taken as input data: it is buffered
+   in an internal pipe and then processed as usual. The standard conversions
+   are performed on the string, so you may check how parameters are parsed and
+   prepared which is critical for addresses like EXEC.nl()
+   Output on this address is sent to tt(stdout). Thus this address can replace
+   constructs like:nl()
+   bf(tt(echo "<string>" | socat STDIO TCP:<server>:<port>))nl()
+   with:nl()
+   bf(tt(socat TEXT:"<string>\n" TCP:<server>:<port>))nl()
+   Have a look at the link(example with sudo)(EXAMPLE_ADDRESS_TEXT) below.
+
 label(ADDRESS_POSIXMQ_READ)dit(bf(tt(POSIXMQ-READ:/<mqueue>)))
    Opens or creates the specified POSIX message queue and reads messages
    (packets). It keeps the packet boundaries.nl()
@@ -3853,7 +3865,7 @@ the program. Because mail.sh inherits stdin and stdout while socat() does not
 use them, the script can read a
 mail body from stdin. Socat() makes alias1 your local source address
 (link(bind)(OPTION_BIND)), cares for correct network line termination
-(link(crnl)(OPTION_CRNL)) and sends  
+(link(crnl)(OPTION_CRNL)) and sends 
 at most 512 data bytes per packet (link(mss)(OPTION_MSS)). 
 
 
@@ -4617,8 +4629,22 @@ descriptor as FDs 0 and 1. Socat() accepts the waiting connection and starts
 data transfer.
 
 
-dit(bf(tt()))
+label(EXAMPLE_ADDRESS_TEXT)
+mancommand(\.LP)
+mancommand(\.nf)
+mancommand(\fBsudo socat -u TEXT:"0 $((2**31-1))" /proc/sys/net/ipv4/ping_group_range\fP)
+mancommand(\.RE)
+mancommand(\.fi)
 
+htmlcommand(<hr><div class="shell">sudo socat -u TEXT:"1" /proc/sys/net/ipv4/ip_forward</div>)
+
+Writes text into a tt(/proc/sys/) file using tt(sudo) using socat() TEXT address
+instead of piping it to a tt(tee) under tt(sudo).
+
+
+htmlcommand(<hr>)
+
+dit(bf(tt()))
 
 
 enddit()
