@@ -548,6 +548,17 @@ int cdevan(int fd, FILE *outfile) {
 	    fprintf(outfile, " cc[%d]=%s", i, s);
 	 }
       }
+
+#if defined(TIOCGWINSZ)
+      /* terminal window size */
+      struct winsize winsize;
+      if (Ioctl(fd, TIOCGWINSZ, &winsize) == 0) {
+	 fprintf(outfile, " terminal window size:   %ux%u",
+		 winsize.ws_col, winsize.ws_row);
+	 fprintf(outfile, " terminal window pixels: %ux%u",
+		 winsize.ws_xpixel, winsize.ws_ypixel);
+      }
+#endif /* TIOCGWINSZ */
    }
 #endif /* _WITH_TERMIOS */
    return 0;

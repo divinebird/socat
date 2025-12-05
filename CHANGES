@@ -28,6 +28,13 @@ Features:
 	Added option ipv6-mtu-discover.
 	Thanks to Ondřej Martinek for sending the patch.
 
+	Filan queries and prints terminal size (window size) using
+	ioctl(TIOCGWINSZ).
+
+	Filan: new option -W keeps it running and makes it print the FD infos
+	on SIGWINCH, useful for watching changes of terminal size (window
+	size).
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 
