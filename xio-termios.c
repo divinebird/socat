@@ -10,10 +10,14 @@
 #include "xio-termios.h"
 
 
+static int xiotermios_tiocswinsz(int fd, int col, int row);
+
+
 /****** TERMIOS addresses ******/
 #if _WITH_TERMIOS
 #if WITH_TERMIOS
 const struct optdesc opt_tiocsctty = { "tiocsctty", "ctty",OPT_TIOCSCTTY,  GROUP_TERMIOS,   PH_LATE2, TYPE_BOOL,     OFUNC_SPEC };
+const struct optdesc opt_tiocswinsz= { "tiocswinsz","winsz",OPT_TIOCSWINSZ, GROUP_TERMIOS,  PH_FD,    TYPE_INT_INT,  OFUNC_TERMIOS_SPEC };
 
 /* it is important for handling of these options that they have PH_FD */
 const struct optdesc opt_brkint  = { "brkint",  NULL, OPT_BRKINT,  GROUP_TERMIOS, PH_FD, TYPE_BOOL, OFUNC_TERMIOS_FLAG, 0, BRKINT };
@@ -566,12 +570,53 @@ int xiotermios_spec(
 	struct opt *opt)
 {
 	switch (opt->desc->optcode) {
+
+	case OPT_TIOCSWINSZ:
+		return xiotermios_tiocswinsz(fd, opt->value.u_int,
+					     opt->value2.u_int);
+
 	default:
 		Error1("xiotermios_spec(): Internal error: optcode %d not handled",
 		       opt->desc->optcode);
 		return -1;
 	}
 
+}
+
+
+/* Tries to set the size of a (pseudo) terminal */
+static int xiotermios_tiocswinsz(
+	int fd,
+	int col,
+	int row)
+{
+	struct winsize winsz = { 0 };
+
+	/* The kernel interface takes unsigned int */
+	if (row < 0) {
+		Warn2("xiotermios_tiocswinsz(): row %d is outside range 0..%hu, falling back to 0", row, USHRT_MAX);
+		row = 0;
+	} else if (row > USHRT_MAX) {
+		Warn3("xiotermios_tiocswinsz(): row %d is outside range 0..%hu, falling back to %hu", row, USHRT_MAX, USHRT_MAX);
+		row = USHRT_MAX;
+	}
+	winsz.ws_row = row;
+
+	if (col < 0) {
+		Warn2("xiotermios_tiocswinsz(): col %d is outside range 0..%hu, falling back to 0", col, USHRT_MAX);
+		col = 0;
+	} else if (col > USHRT_MAX) {
+		Warn3("xiotermios_tiocswinsz(): col %d is outside range 0..%hu, falling back to %hu", col, USHRT_MAX, USHRT_MAX);
+		col = USHRT_MAX;
+	}
+	winsz.ws_col = col;
+
+	if (Ioctl(fd, TIOCSWINSZ, &winsz) < 0) {
+		Error4("ioctl(%d, TIOCSWINSZ, { %hu,%hu }: %s",
+		       fd, winsz.ws_col, winsz.ws_row, strerror(errno));
+		return -1;
+	}
+	return 0;
 }
 
 #endif /* _WITH_TERMIOS */

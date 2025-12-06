@@ -21070,7 +21070,63 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
-#>>>
+
+# Test option tiocswinsz
+NAME=TIOCSWINSZ
+case "$TESTS" in
+*%$N%*|*%functions%*|*%termios%*|*%tiocswinsz%*|*%filan%*|*%$NAME%*)
+TEST="$NAME: check option tiocswinsz on PTY"
+# Start Socat with EXEC of filan, and apply option tiocswinsz;
+# filan outputs properties of PTY, check if terminal size is correct.
+# Note: On Linux the PTY must be open in r/w mode, otherwise PTY gets wrong size
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "EXEC TERMIOS STDIO GOPEN" \
+		  "EXEC STDIN" \
+		  "pty tiocswinsz" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    COL=177
+    ROW=37
+    da="${COL}x${ROW}"
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tv="$td/test$N.val"
+    tdiff="$td/test$N.diff"
+    CMD="$TRACE $SOCAT $opts /dev/null!!- SHELL:\"$FILAN\ -i\ 0\",pty,tiocswinsz=$COL:$ROW"
+    printf "test $F_n $TEST... " $N
+    eval "$CMD" >"${tf}" 2>"${te}"
+    rc=$?
+    tail -n 1 "${tf}" |sed -e 's/.*terminal window size:[[:blank:]]*\([0-9][0-9]*x[0-9][0-9]*\)[[:blank:]]*terminal window pixels.*/\1/' >${tv}
+
+    if [ "$rc" -ne 0 ]; then
+	$PRINTF "$FAILED (rc=$rc)\n"
+	echo "$CMD"
+	cat "${te}" >&2
+	failed
+    elif ! echo "$da" |diff - "${tv}" >$tdiff; then
+	$PRINTF "$FAILED (diff)\n"
+	echo "$CMD"
+	cat "${te}" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD"; fi
+	if [ "$DEBUG" ];   then cat "${te}" >&2; fi
+	ok
+    fi
+fi ;; # NUMCOND
+esac
+N=$((N+1))
+
+# >>>
 
 # end of common tests
 

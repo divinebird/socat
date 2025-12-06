@@ -6,6 +6,7 @@
 #define __xio_termios_h_included 1
 
 extern const struct optdesc opt_tiocsctty;
+extern const struct optdesc opt_tiocswinsz;
 
 extern const struct optdesc opt_brkint;
 extern const struct optdesc opt_icrnl;

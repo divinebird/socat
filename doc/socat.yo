@@ -3319,6 +3319,8 @@ label(OPTION_SITOUT_EIO)dit(bf(tt(sitout-eio=<timeval>)))
    might terminate. With this option socat() tolerates EIO for the specified
    time. Please note that in this state socat() blocks traffic in both
    directions, even when it is not related to this channel.
+label(OPTION_TIOCSWINSZ)dit(bf(tt(tiocswinsz=<col>:<row>, tiocswinsz=<col>:<row>)))
+   Sets the size of a pseudo terminal.nl()
 enddit()
 
 

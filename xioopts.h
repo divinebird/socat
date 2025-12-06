@@ -113,7 +113,7 @@ enum e_func {
    OFUNC_TERMIOS_SPEED,	/* termios c_ispeed etc on FreeBSD */
    OFUNC_TERMIOS_SETFLAGS, 	/* set a complete tcflag_t in struct termios */
    OFUNC_TERMIOS_COMB,	/* termios combined modes */
-   OFUNC_TERMIOS_SPEC,	/* termios specifically handles options */
+   OFUNC_TERMIOS_SPEC,	/* termios specifically handled options */
    OFUNC_EXT,		/* with extended file descriptors only */
 #  define OFUNC_XIO OFUNC_EXT
    OFUNC_SPEC,		/* special, i.e. no generalizable function call */
@@ -871,6 +871,7 @@ enum e_optcode {
    OPT_TERMIOS_RAWER,
    OPT_TERMIOS_SETFLAGS,
    OPT_TIOCSCTTY,
+   OPT_TIOCSWINSZ,
    OPT_TOSTOP,		/* termios.c_lflag */
    OPT_TUN_DEVICE,	/* tun: /dev/net/tun ... */
    OPT_TUN_NAME,	/* tun: tun0 */

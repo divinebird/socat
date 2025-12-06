@@ -28,6 +28,9 @@ Features:
 	Added option ipv6-mtu-discover.
 	Thanks to Ondřej Martinek for sending the patch.
 
+	New option tiocswinsz (winsz) (pre)sets size of pseudo terminal (PTY).
+	Test: TIOCSWINSZ
+
 	Filan queries and prints terminal size (window size) using
 	ioctl(TIOCGWINSZ).
 
@@ -146,7 +149,7 @@ Corrections:
 
 	Do not log simple successful write with NOTICE level.
 
-	On partial write to not poll with sleep() but use select()/poll().
+	On partial write do not poll with sleep() but use select()/poll().
 
 	Partial write situations respect total inactivity timeout when
 	nonblocking.

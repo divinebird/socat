@@ -1922,6 +1922,7 @@ const struct optname optionnames[] = {
 	IF_SOCKET ("timestamp",	&opt_so_timestamp)
 #endif
 	IF_TERMIOS("tiocsctty",	&opt_tiocsctty)
+	IF_TERMIOS("tiocswinsz",	&opt_tiocswinsz)
 #if WITH_FS && defined(FS_TOPDIR_FL)
 	IF_ANY    ("topdir",	&opt_fs_topdir)
 #endif
@@ -2032,6 +2033,7 @@ const struct optname optionnames[] = {
 #ifdef TCP_WINDOW_CLAMP	/* Linux 2.4.0 */
 	IF_TCP    ("window-clamp",	&opt_tcp_window_clamp)
 #endif
+	IF_TERMIOS("winsz",		&opt_tiocswinsz)
 #if WITH_LIBWRAP
 	IF_IPAPP  ("wrap",		&opt_tcpwrappers)
 #endif
