@@ -41,6 +41,10 @@ Features:
 	Filan tries to show more info on dynamic file descriptor states
 	(FIONREAD etc.)
 
+	Program invocation (EXEC, SHELL, SYSTEM) with option pty now support
+	option symbolic-link (link).
+	Feature proposed by Dmitry Koterov.
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 
