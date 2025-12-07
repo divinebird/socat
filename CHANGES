@@ -126,6 +126,9 @@ Testing:
 
 	A few tests fail when performed by almighty root, rate this as "cant".
 
+	Options -N and -Z may now be combined to select a range
+	New option -X <num> to exclude a test
+
 ####################### V 1.8.0.3:
 
 Security:

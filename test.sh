@@ -43,6 +43,7 @@ usage() {
     $ECHO "\t-n <num> \tOnly perform test with given number"
     $ECHO "\t-N <num> \tOnly perform tests starting with given number"
     $ECHO "\t-Z <num> \tOnly perform tests up to given number"
+    $ECHO "\t-X <num> \tExclude this test (option may be used multiple times)"
     $ECHO "\t-C \t\tClear/remove left over certificates from previous runs"
     $ECHO "\t-x \t\tShow commands executed, even when test succeeded"
     $ECHO "\t-d \t\tShow log output of commands, even when they did not fail (not yet complete)"
@@ -75,12 +76,14 @@ while [ "$1" ]; do
 	X-D)   DEFS="1" ;;
 	X-t?*) val_t="${1#-t}" ;;
 	X-t)   shift; val_t="$1" ;;
-	X-n?*) NUMCOND="test \$N -eq ${1#-n}" ;;
-	X-n)   shift; NUMCOND="test \$N -eq $1" ;;
-	X-N?*) NUMCOND="test \$N -ge ${1#-N}" ;;
-	X-N)   shift; NUMCOND="test \$N -ge $1" ;;
-	X-Z?*) NUMCOND="test \$N -le ${1#-N}" ;;
-	X-Z)   shift; NUMCOND="test \$N -le $1" ;;
+	X-n?*) NUMCOND="$NUMCOND && test \$N -eq ${1#-n}" ;;
+	X-n)   shift; NUMCOND="$NUMCOND && test \$N -eq $1" ;;
+	X-N?*) NUMCOND="$NUMCOND && test \$N -ge ${1#-N}" ;;
+	X-N)   shift; NUMCOND="$NUMCOND && test \$N -ge $1" ;;
+	X-Z?*) NUMCOND="$NUMCOND && test \$N -le ${1#-Z}" ;;
+	X-Z)   shift; NUMCOND="$NUMCOND && test \$N -le $1" ;;
+	X-X?*) NUMCOND="$NUMCOND && test \$N -ne ${1#-X}" ;;
+	X-X)   shift; NUMCOND="$NUMCOND && test \$N -ne $1" ;;
 	X-C)   rm -f testcert*.conf testcert.dh testcli*.* testsrv*.* testalt.* ;;
 	X-x)   VERBOSE=1 ;; 	# show commands even when succeeded
 	X--internet|X-internet)	INTERNET=1 ;; 	# allow access to 3rd party Internet hosts
