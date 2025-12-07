@@ -35,6 +35,9 @@ Features:
 	on SIGWINCH, useful for watching changes of terminal size (window
 	size).
 
+	Filan tries to show more info on dynamic file descriptor states
+	(FIONREAD etc.)
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 
