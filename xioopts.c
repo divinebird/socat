@@ -1025,6 +1025,7 @@ const struct optname optionnames[] = {
 #endif
 	IF_LISTEN ("max-children",	&opt_max_children)
 #if HAVE_SSL_set_max_proto_version || defined(SSL_set_max_proto_version)
+	IF_OPENSSL("max-proto-version",	&opt_openssl_max_proto_version)
 	IF_OPENSSL("max-version",	&opt_openssl_max_proto_version)
 #endif
 	IF_LISTEN ("maxchildren",	&opt_max_children)
@@ -1053,6 +1054,7 @@ const struct optname optionnames[] = {
 #endif
 	IF_TERMIOS("min",	&opt_vmin)
 #if HAVE_SSL_set_min_proto_version || defined(SSL_set_min_proto_version)
+	IF_OPENSSL("min-proto-version",	&opt_openssl_min_proto_version)
 	IF_OPENSSL("min-version",	&opt_openssl_min_proto_version)
 #endif
 	IF_ANY    ("mode",	&opt_perm)

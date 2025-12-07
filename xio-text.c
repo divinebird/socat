@@ -43,12 +43,19 @@ static int xioopen_text(
 		sfd = &xfd->stream;
 
 	} else if ((xioflags & XIO_ACCMODE) == XIO_WRONLY) {
+#if WITH_STDIO
 		const char *keyw_stdout[2] = { "STDOUT" };
 		Warn("TEXT address in write-only context degenerates to STDOUT");
 		return xioopen_stdio(1, keyw_stdout, opts, xioflags,
 				    xfd, &xioaddr_stdout);
 
+#else /* !WITH_STDIO */
+		Error("STDIO is disabled, cannot run TEXT with output mode");
+		return STAT_NORETRY;
+#endif /* !WITH_STDIO */
+
 	} else /* XIO_RDWR */ {
+#if WITH_STDIO
 		const char *keyw_stdout[2] = { "STDOUT" };
 		int rc;
 		xfd = xioopen_makedual(xfd, (struct single *)xfd);
@@ -64,6 +71,10 @@ static int xioopen_text(
 		if (rc != STAT_OK)
 			return rc;
 		sfd = xfd->dual.stream[0];
+#else /* !WITH_STDIO */
+		Error("STDIO is disabled, cannot run TEXT with output mode");
+		return STAT_NORETRY;
+#endif /* !WITH_STDIO */
 	}
 
 	if (applyopts_single(sfd, opts, PH_INIT) < 0)

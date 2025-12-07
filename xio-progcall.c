@@ -289,7 +289,7 @@ int _xioopen_foxec(int xioflags,	/* XIO_RDONLY etc. */
       sfd->fd = ptyfd;
 
       retropt_string(opts, OPT_SYMBOLIC_LINK, &linkname);
-      if (opt_unlink_close) {
+      if (linkname != NULL && opt_unlink_close) {
 	 if ((sfd->unlink_close = strdup(linkname)) == NULL) {
 	    Error1("strdup(\"%s\"): out of memory", linkname);
 	 }

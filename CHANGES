@@ -96,6 +96,11 @@ Corrections:
 	option o-append=0 had no effect.
 	Test: GOPEN_NO_APPEND
 
+	Options min-proto-version and max-proto-version were documented but
+	available only as openssl-min-proto-version etc.
+	Now bother forms are documented and available.
+	Thanks to Matt Panaro and Stefan Rieche for reporting this issue.
+
 Porting:
 	Changed Ioctl() request from int to unsigned long to prevent ioctl
 	sign-extension console warnings on 32bit BSD systems.

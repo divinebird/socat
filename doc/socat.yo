@@ -3366,7 +3366,7 @@ label(OPTION_OPENSSL_METHOD)dit(bf(tt(method=<ssl-method>)))
    When this option is not provided OpenSSL negotiates the method with its
    peer.
    enddit()
-label(OPTION_OPENSSL_MIN_PROTO_VERSION)dit(bf(tt(min-proto-version)))
+label(OPTION_OPENSSL_MIN_PROTO_VERSION)dit(bf(tt(openssl-min-proto-version=<string>)), bf(tt(min-proto-version=<string>)))
    This option tells OpenSSL to use this or a later SSL/TLS protocol version
    and refuses to accept a lower/older protocol. Valid syntax is:
    startdit()
@@ -3377,7 +3377,7 @@ label(OPTION_OPENSSL_MIN_PROTO_VERSION)dit(bf(tt(min-proto-version)))
    dit(tt(TLS1.2)) Select TLS protocol version 1.2.
    dit(tt(TLS1.3)) Select TLS protocol version 1.3.
    enddit()
-label(OPTION_OPENSSL_MAX_PROTO_VERSION)dit(bf(tt(openssl-max-proto-version)))
+label(OPTION_OPENSSL_MAX_PROTO_VERSION)dit(bf(tt(openssl-max-proto-version=<string>)), bf(tt(max-proto-version=<string>)))
    This option is similar to link(min-proto-version)(OPTION_OPENSSL_MIN_PROTO_VERSION),
    however, it disallows use of a higher protocol version. Useful for testing
    the peer.
