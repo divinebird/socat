@@ -562,6 +562,11 @@ void socat_version(FILE *fd) {
 #else
    fputs("  #undef WITH_PIPE\n", fd);
 #endif
+#ifdef WITH_STALL
+   fprintf(fd, "  #define WITH_STALL %d\n", WITH_STALL);
+#else
+   fputs("  #undef WITH_STALL\n", fd);
+#endif
 #ifdef WITH_SOCKETPAIR
    fprintf(fd, "  #define WITH_SOCKETPAIR %d\n", WITH_SOCKETPAIR);
 #else

@@ -1,5 +1,9 @@
 ﻿
 Features:
+	Implemented new address STALL that never sends data or EOF, and never
+	gets ready to write data.
+	Tests: STALL_RD STALL_WR
+
 	Added option termios-setflags (setflags) to set the termios tcflags.
 
 Corrections:

@@ -1512,11 +1512,11 @@ struct hostent *Getipnodebyname(const char *name, int af, int flags,
 
 void *Malloc(size_t size) {
    void *result;
-   Debug1("malloc("F_Zd")", size);
+   Debug1("malloc("F_Zu")", size);
    result = malloc(size);
    Debug1("malloc() -> %p", result);
    if (result == NULL) {
-      Error1("malloc("F_Zd"): out of memory", size);
+      Error1("malloc("F_Zu"): out of memory", size);
       return NULL;
    }
 #if WITH_DEVTESTS
@@ -1527,11 +1527,11 @@ void *Malloc(size_t size) {
 
 void *Calloc(size_t nmemb, size_t size) {
    void *result;
-   Debug2("calloc("F_Zd", "F_Zd")", nmemb, size);
+   Debug2("calloc("F_Zu", "F_Zu")", nmemb, size);
    result = calloc(nmemb, size);
    Debug1("calloc() -> %p", result);
    if (result == NULL) {
-      Error2("calloc("F_Zd", "F_Zd"): out of memory", nmemb, size);
+      Error2("calloc("F_Zu", "F_Zu"): out of memory", nmemb, size);
       return NULL;
    }
    return result;
@@ -1539,11 +1539,11 @@ void *Calloc(size_t nmemb, size_t size) {
 
 void *Realloc(void *ptr, size_t size) {
    void *result;
-   Debug2("realloc(%p, "F_Zd")", ptr, size);
+   Debug2("realloc(%p, "F_Zu")", ptr, size);
    result = realloc(ptr, size);
    Debug1("realloc() -> %p", result);
    if (result == NULL) {
-      Error2("realloc(%p, "F_Zd"): out of memory", ptr, size);
+      Error2("realloc(%p, "F_Zu"): out of memory", ptr, size);
       return NULL;
    }
    return result;

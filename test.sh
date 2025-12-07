@@ -20551,6 +20551,154 @@ fi # NUMCOND
 esac
 N=$((N+1))
 
+
+# Test the STALL address in read mode
+NAME=STALL_RD
+case "$TESTS" in
+*%$N%*|*%functions%*|*%stall%*|*%socket%*|*%$NAME%*)
+#*%internet%*|*%root%*|*%listen%*|*%fork%*|*%ip4%*|*%tcp4%*|*%bug%*|...
+TEST="$NAME: STALL address in read mode"
+# Start Socat with transfer from STALL to new file
+# When the new file is empty the test succeeded
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "FILE CREAT STALL" \
+		  "OPEN CREAT STALL" \
+		  "readbytes" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    CMD0="$TRACE $SOCAT $opts -u -T $val_t STALL CREAT:${tf}0 "
+    printf "test $F_n $TEST... " $N
+    $CMD0 >/dev/null 2>"${te}0"
+    rc0=$?
+    if [ "$rc0" -ne 0 ]; then
+	$PRINTF "$FAILED (rc=$rc0)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	failed
+    elif ! test -f "${tf}0"; then
+	$PRINTF "$FAILED (no output file)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	failed
+    elif test -s "${tf}0"; then
+	$PRINTF "$FAILED (output not empty)\n"
+	echo "$CMD0"
+	cat "${te}0" >&2
+	echo "// contents:" >&2
+	od -c "${te}0" |head >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
+
+# Test the STALL address in write mode
+NAME=STALL_WR
+case "$TESTS" in
+*%$N%*|*%functions%*|*%stall%*|*%socket%*|*%$NAME%*)
+TEST="$NAME: STALL address in write mode"
+# Start a Socat process that provides data in a raw mode PTY (reader will not
+# prefetch)
+# Start a 2nd Socat process that reads from PTY and writes to STALL, terminate
+# it,
+# start another Socat process that reads from PTY and writes to outfile
+# When outfile contains the data from first process the test succeeded.
+if ! eval $NUMCOND; then :
+elif ! cond=$(checkconds \
+		  "" \
+		  "" \
+		  "" \
+		  "FILE CREAT STALL" \
+		  "OPEN CREAT STALL" \
+		  "readbytes" \
+		  "" ); then
+    $PRINTF "test $F_n $TEST... ${YELLOW}$cond${NORMAL}\n" $N
+    cant
+else
+    tf="$td/test$N.stdout"
+    te="$td/test$N.stderr"
+    tp="$td/test$N.pty"
+    tdiff="$td/test$N.diff"
+    da="test$N $(date) $RANDOM"
+    CMD0="$TRACE $SOCAT $opts -u - PTY,link=$tp,cfmakeraw"
+    CMD1="$TRACE $SOCAT $opts -u -T $(reltime 1) $tp STALL"
+    CMD2="$TRACE $SOCAT $opts -u -T $(reltime 1) $tp STDOUT"
+#    CMD0="$TRACE $SOCAT $opts -u - PTY,link=$tp,cfmakeraw"
+#    CMD1="$TRACE $SOCAT $opts -u -T $(reltime 1) $tp STALL"
+##    CMD1="$TRACE $SOCAT $opts -u -T $(reltime 1) $tp,cfmakeraw STALL"
+#    CMD2="$TRACE $SOCAT $opts -u -T $(reltime 1) $tp STDOUT"
+    printf "test $F_n $TEST... " $N
+    { echo "$da"; relsleep 20; } |$CMD0 >/dev/null 2>"${te}0" &
+    pid0=$!
+    relsleep 5
+    $CMD1 >"${tf}1" 2>"${te}1"
+    rc1=$?
+    $CMD2 >"${tf}2" 2>"${te}2"
+    rc2=$?
+    kill $pid0 2>/dev/null
+    wait $pid0
+    if [ "$rc1" -ne 0 ]; then
+	$PRINTF "$FAILED (rc1=$rc1)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	echo "$CMD2"
+	cat "${te}2" >&2
+	failed
+    elif [ "$rc2" -ne 0 ]; then
+	$PRINTF "$FAILED (rc2=$rc2)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	echo "$CMD2"
+	cat "${te}2" >&2
+	failed
+    elif ! echo "$da" |diff - "${tf}2" >$tdiff; then
+	$PRINTF "$FAILED (diff)\n"
+	echo "$CMD0 &"
+	cat "${te}0" >&2
+	echo "$CMD1"
+	cat "${te}1" >&2
+	echo "$CMD2"
+	cat "${te}2" >&2
+	echo "// diff:" >&2
+	cat "$tdiff" >&2
+	failed
+    else
+	$PRINTF "$OK\n"
+	if [ "$VERBOSE" ]; then echo "$CMD0 &"; fi
+	if [ "$DEBUG" ];   then cat "${te}0" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD1"; fi
+	if [ "$DEBUG" ];   then cat "${te}1" >&2; fi
+	if [ "$VERBOSE" ]; then echo "$CMD2"; fi
+	if [ "$DEBUG" ];   then cat "${te}2" >&2; fi
+	ok
+    fi
+fi # NUMCOND
+ ;;
+esac
+N=$((N+1))
+
+
 #>>>
 
 # end of common tests

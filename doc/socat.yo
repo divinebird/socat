@@ -469,6 +469,7 @@ label(ADDRESS_INTERFACE)dit(bf(tt(INTERFACE:<interface>)))
    link(pf)(OPTION_PROTOCOL_FAMILY),
    link(type)(OPTION_SO_TYPE)nl()
    See also: link(ip-recv)(ADDRESS_IP_RECV)
+
 label(ADDRESS_IP4_SENDTO)dit(bf(tt(IP4-SENDTO:<host>:<protocol>)))
    Like link(IP-SENDTO)(ADDRESS_IP_SENDTO), but always uses IPv4.nl()
    Option groups: link(FD)(GROUP_FD),link(SOCKET)(GROUP_SOCKET),link(IP4)(GROUP_IP4) nl()
@@ -772,6 +773,11 @@ label(ADDRESS_SOCKETPAIR)dit(bf(tt(SOCKETPAIR)))
    Useful options:
    link(socktype)(OPTION_SO_TYPE)nl()
    See also: link(unnamed pipe)(ADDRESS_UNNAMED_PIPE)
+
+label(ADDRESS_STALL)dit(bf(tt(STALL)))
+   The read part of this address never provides any data nor EOF; the write
+   part never gets ready for writing data. This might be useful for testing and
+   for some special scenarios.
 
 label(ADDRESS_POSIXMQ_READ)dit(bf(tt(POSIXMQ-READ:/<mqueue>)))
    Opens or creates the specified POSIX message queue and reads messages

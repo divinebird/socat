@@ -257,6 +257,9 @@ const struct addrname addressnames[] = {
    { "SSL-L",		&xioaddr_openssl_listen },
 #endif
 #endif
+#if WITH_STALL
+   { "STALL",			&xioaddr_stall },
+#endif
 #if WITH_STDIO
    { "STDERR",			&xioaddr_stderr },
    { "STDIN",			&xioaddr_stdin },

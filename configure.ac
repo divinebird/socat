@@ -221,6 +221,14 @@ AC_ARG_ENABLE(pipe, [  --disable-pipe          disable pipe support],
 	       esac],
 	       [AC_DEFINE(WITH_PIPE) AC_MSG_RESULT(yes)])
 
+AC_MSG_CHECKING(whether to include explicit stall support)
+AC_ARG_ENABLE(stall, [  --disable-stall          disable stall support],
+	      [case "$enableval" in
+	       no) AC_MSG_RESULT(no);;
+	       *) AC_DEFINE(WITH_STALL) AC_MSG_RESULT(yes);;
+	       esac],
+	       [AC_DEFINE(WITH_STALL) AC_MSG_RESULT(yes)])
+
 AC_MSG_CHECKING(whether to include explicit socketpair support)
 AC_ARG_ENABLE(socketpair, [  --disable-socketpair    disable socketpair support],
 	      [case "$enableval" in
