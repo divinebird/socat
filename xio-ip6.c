@@ -78,6 +78,9 @@ const struct optdesc opt_ipv6_recvtclass = { "ipv6-recvtclass", "recvtclass", OP
 #ifdef IPV6_RECVPATHMTU
 const struct optdesc opt_ipv6_recvpathmtu = { "ipv6-recvpathmtu", "recvpathmtu", OPT_IPV6_RECVPATHMTU, GROUP_SOCK_IP6, PH_PASTSOCKET, TYPE_INT, OFUNC_SOCKOPT, SOL_IPV6, IPV6_RECVPATHMTU };
 #endif
+#ifdef IPV6_MULTICAST_LOOP
+const struct optdesc opt_ipv6_multicast_loop = { "ipv6-multicast-loop", "mcloop6", OPT_IPV6_MULTICAST_LOOP, GROUP_SOCK_IP6, PH_PASTSOCKET, TYPE_INT, OFUNC_SOCKOPT, SOL_IPV6, IPV6_MULTICAST_LOOP };
+#endif
 
 /* Returns canonical form of IPv6 address.
    IPv6 address may be enclose in brackets.

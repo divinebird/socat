@@ -10,6 +10,8 @@ Features:
 	output is sent to STDOUT.
 	Test: TEXT_STDOUT
 
+	Added option ipv6-multicast-loop (ipv6-mcloop, mcloop6).
+
 Corrections:
 	Fixed possible SIGSEGV after failed getprotobynumber_r() .
 

@@ -880,6 +880,10 @@ const struct optname optionnames[] = {
 #ifdef MCAST_JOIN_SOURCE_GROUP
 	IF_IP6    ("ipv6-join-source-group",	&opt_ipv6_join_source_group)
 #endif
+#ifdef IPV6_MULTICAST_LOOP
+	IF_IP6    ("ipv6-mcloop",		&opt_ipv6_multicast_loop)
+	IF_IP6    ("ipv6-multicast-loop",	&opt_ipv6_multicast_loop)
+#endif
 #ifdef IPV6_PKTINFO
 	IF_IP6    ("ipv6-pktinfo",	&opt_ipv6_pktinfo)
 #endif
@@ -1019,6 +1023,10 @@ const struct optname optionnames[] = {
 #endif
 #ifdef TCP_MD5SUM
 	IF_TCP    ("md5sig",	&opt_tcp_md5sig)
+#endif
+	IF_IP     ("mcloop",		&opt_ip_multicast_loop)
+#ifdef IPV6_MULTICAST_LOOP
+	IF_IP6    ("mcloop6",		&opt_ipv6_multicast_loop)
 #endif
 #ifdef IP_ADD_MEMBERSHIP
 	IF_IP     ("membership",	&opt_ip_add_membership)

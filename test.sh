@@ -8830,6 +8830,7 @@ elif ! runsip6 >/dev/null; then
     cant
 elif ! echo |$SOCAT -u -t 0.1 - UDP6-SENDTO:[ff02::1]:12002 >/dev/null 2>&1; then
     $PRINTF "test $F_n $TEST... ${YELLOW}IPv6 multicasting does not work${NORMAL}\n" $N
+    if [ "$VERBOSE" ]; then echo "echo |$SOCAT -u -t 0.1 - UDP6-SENDTO:[ff02::1]:12002"; fi
     cant
 else
 tf="$td/test$N.stdout"

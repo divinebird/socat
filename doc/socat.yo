@@ -2498,8 +2498,6 @@ label(OPTION_MTUDISCOVER)dit(bf(tt(mtudiscover=<0|1|2>)))
    socket. 
 COMMENT(label(OPTION_HRDINCL)dit(bf(tt(ip-hdrincl)))
    Tell the raw socket that the application data includes the IP header.)
-COMMENT(label(OPTION_IP_MULTICAST_LOOP)dit(bf(tt(ip-multicastloop)))
-   Allow looping back outgoing multicast to the local interface.)
 COMMENT(label(OPTION_IP_MULTICAST_TTL)dit(bf(tt(ip-multicastttl)))
    Set the TTL for outgoing multicast packets.)
 label(OPTION_IP_PKTINFO)dit(bf(tt(ip-pktinfo)))
@@ -2580,8 +2578,8 @@ dit(bf(tt(ip-multicast-if=<hostname>)))
    Specifies hostname or address of the network interface to be used for
    multicast traffic.
 label(OPTION_IP_MULTICAST_LOOP)
-dit(bf(tt(ip-multicast-loop[=<bool>])))
-   Specifies if outgoing multicast traffic should loop back to the interface.
+dit(bf(tt(ip-multicast-loop[=<bool>], mcloop[=<bool>])))
+   Specifies if outgoing multicast traffic should also loop back to the interface.
 label(OPTION_IP_MULTICAST_TTL)
 dit(bf(tt(ip-multicast-ttl=<byte>)))
    Sets the TTL used for outgoing multicast traffic. Default is 1.
@@ -2693,6 +2691,9 @@ label(OPTION_IPV6_TCLASS)dit(bf(tt(ipv6-tclass)))
 label(OPTION_IPV6_RECVTCLASS)dit(bf(tt(ipv6-recvtclass)))
    Sets the IPV6_RECVTCLASS socket option. This enables receiving and logging
    of ancillary messages containing the transfer class.
+label(OPTION_IPV6_MULTICAST_LOOP)
+dit(bf(tt(ipv6-multicast-loop[=<bool>], mcloop6[=<bool>])))
+   Specifies if outgoing multicast traffic should also loop back to the interface.
 enddit()
 
 startdit()enddit()nl()
