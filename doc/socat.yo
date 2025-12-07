@@ -190,18 +190,20 @@ label(option_S)dit(bf(tt(-S))tt(<signals-bitmap>))
    Note: Signals SIGHUP, SIGINT, SIGQUIT, SIGUSR1, SIGPIPE, SIGALRM, SIGTERM, and
    SIGCHLD may be handled specially anyway.
 label(option_t)dit(bf(tt(-t))tt(<timeout>))
-   When one channel has reached EOF, the write part of the other channel is shut
-   down. Then, socat() waits <timeout> [link(timeval)(TYPE_TIMEVAL)] seconds
-   before terminating. Default is 0.5 seconds. This timeout only applies to
-   addresses where write and read part can be closed independently. When during
-   the timeout interval the read part gives EOF, socat terminates without
-   awaiting the timeout.
+   When one channel has reached EOF (that is not ignored through option
+   (link(ignoreoef)(OPTION_ignoreeof), the write part of the other channel is
+   shut down. Then, socat() waits <timeout> [link(timeval)(TYPE_TIMEVAL)]
+   seconds before terminating. When during
+   the timeout interval the read part of that other channel gives EOF, socat
+   terminates without awaiting the timeout. Default is 0.5 seconds, 0 is valid.
+   This timeout is only useful with addresses where write and read part can be
+   closed or shut down independently.
 label(option_T)dit(bf(tt(-T))tt(<timeout>))
    Total inactivity timeout: when socat() is already in the transfer loop and
    nothing has happened for <timeout> [link(timeval)(TYPE_TIMEVAL)] seconds
    (no data arrived, no interrupt occurred...) then it terminates. Up to
-   version 1.8.0.0 "0" meant infinite"; since version 1.8.0.1 "0" means 0
-   and values <0 mean infinite.nl()
+   version 1.8.0.0 "0" meant "infinite"; since version 1.8.0.1 "0" means 0
+   and values <0 mean infinite, default is -1.nl()
    Useful with protocols like UDP that cannot transfer EOF.
 label(option_u)dit(bf(tt(-u)))
    Uses unidirectional mode. The first address is only used for reading, and the
