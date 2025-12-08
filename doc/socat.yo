@@ -1365,7 +1365,7 @@ label(ADDRESS_UDP_CONNECT)dit(bf(tt(UDP:<host>:<port>)))
    Please note that, due to UDP protocol properties, no real connection is
    established; data has to be sent for `connecting' to the server, and no
    end-of-file condition can be transported.nl()
-   Since version 1.8.0.4, the socket sends, when shutting down, a zero length
+   Since version 1.8.1.0, the socket sends, when shutting down, a zero length
    UDP packet that might trigger EOF on the peer (implicit option
    link(shut-null)(OPTION_SHUT_NULL)).
    Restore old behaviour with option link(shut-none)(OPTION_SHUT_NONE).nl()
@@ -1439,7 +1439,7 @@ label(ADDRESS_UDP_LISTEN)dit(bf(tt(UDP-LISTEN:<port>)))
    established; data has to arrive from the peer first, thus, opening 
    this address usually blocks until a client connects. Furthermore,
    no end-of-file condition is specified in UDP.nl()
-   Since version 1.8.0.4, the socket sends, when shutting down, a zero length
+   Since version 1.8.1.0, the socket sends, when shutting down, a zero length
    UDP packet that might trigger EOF on the peer (implicit option
    link(shut-null)(OPTION_SHUT_NULL)).
    Restore old behaviour with option link(shut-none)(OPTION_SHUT_NONE).nl()
@@ -4912,7 +4912,7 @@ standard specifications available on the Internet for free.
 label(VERSION)
 manpagesection(VERSION)
 
-This man page describes version 1.8.0 of socat().
+This man page describes version 1.8.1 of socat().
 
 
 label(BUGS)
