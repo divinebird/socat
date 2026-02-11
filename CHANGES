@@ -7,6 +7,8 @@ Corrections:
 
 	Fixed issue with POSIXMQ in unidirectional context.
 
+	Fixed a few buffer read overruns detected on CheriBSD.
+
 Porting:
 	glibc-2.43: strchr with const
 	Thanks to Khem Raj, Holger Hoffstätte and others for providing patches.
