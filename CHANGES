@@ -5,6 +5,10 @@ Corrections:
 	There was a related commit in 1.8.1.0, but it did not contain the fix.
 	Thanks to David Šmíd for fixing this issue.
 
+Porting:
+	glibc-2.43: strchr with const
+	Thanks to Khem Raj, Holger Hoffstätte and others for providing patches.
+
 ####################### V 1.8.1.0:
 
 Features:

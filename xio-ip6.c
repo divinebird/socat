@@ -117,7 +117,7 @@ int xioparsenetwork_ip6(
 	struct xiorange *range,
 	const int ai_flags[2])
 {
-   char *delimpos;	/* absolute address of delimiter */
+   const char *delimpos;	/* absolute address of delimiter */
    size_t delimind;	/* index of delimiter in string */
    unsigned int bits;	/* netmask bits */
    char *endptr;
