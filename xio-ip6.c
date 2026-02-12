@@ -614,10 +614,6 @@ int xiotype_ip6_join_source_group(
 	 opt->value2.u_string/*ifindex*/,
 	 opt->value3.u_string/*srcaddr*/);
 
-   if (!xioparms.experimental) {
-      Warn1("option %s is experimental", opt->desc->defname);
-   }
-
    return 0;
 }
 
