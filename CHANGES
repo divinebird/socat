@@ -9,6 +9,10 @@ Porting:
 	glibc-2.43: strchr with const
 	Thanks to Khem Raj, Holger Hoffstätte and others for providing patches.
 
+	Avoid 'int' vs. 'void *' compilation issue in xio-netlink.c caused by
+	explicit padding on Musl libc.
+	Thanks to Hongxu Jia and others for reporting this issue.
+
 ####################### V 1.8.1.0:
 
 Features:
