@@ -23,7 +23,7 @@ struct socks5_request {
 	uint8_t command;
 	uint8_t reserved;
 	uint8_t	address_type;
-	char	dstdata[];
+	unsigned char dstdata[];
 };
 
 struct socks5_reply {
@@ -31,7 +31,7 @@ struct socks5_reply {
 	uint8_t reply;
 	uint8_t reserved;
 	uint8_t address_type;
-	char	dstdata[];
+	unsigned char dstdata[];
 };
 
 extern const struct addrdesc xioaddr_socks5_connect;

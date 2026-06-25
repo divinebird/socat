@@ -1,4 +1,18 @@
 ﻿
+####################### V 1.8.1.2:
+
+Security:
+	Socat security advisory 10
+	CVE-2026-56123
+	There was a possible heap overflow in the socks5 client code. It could
+	be triggered by connecting to a malicious socks5 server that expected
+	this connection and had knowledge about details of the client binary
+	code.
+	Only builds with C signed char (vs.unsigned char) are affected.
+	Thanks to Tristan Madani for finding and reporting this issue, and for
+	conveying the process.
+	Test: SOCKS5_OVERFL
+
 ####################### V 1.8.1.1:
 
 Corrections:
