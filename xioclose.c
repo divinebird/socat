@@ -12,6 +12,7 @@
 #include "xio-termios.h"
 #include "xio-interface.h"
 #include "xio-posixmq.h"
+#include "xio-vcom.h"
 
 
 /* close the xio fd; must be valid and "simple" (not dual) */
@@ -27,6 +28,9 @@ int xioclose1(struct single *pipe) {
       return 0;
    }
    pipe->tag |= XIO_TAG_CLOSED;
+
+   if (pipe->vcom_context != NULL)
+      xio_vcom_close(pipe);
 
    if (pipe->dtype & XIOREAD_RECV_ONESHOT) {
       if (pipe->triggerfd >= 0) {

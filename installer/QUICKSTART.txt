@@ -1,0 +1,29 @@
+SOCAT WITH VIRTUAL COM SUPPORT
+
+Open Start > Socat VCOM > Socat Command Prompt. The prompt makes this installed
+copy of socat available for that terminal session.
+
+Listen for one TCP connection from another machine:
+
+  socat.exe -d -d VCOM:MyPort1 TCP4-LISTEN:5000,bind=0.0.0.0,reuseaddr
+
+Connect the other machine to this Windows PC's IP address on TCP port 5000.
+Allow inbound traffic through Windows Firewall if your network requires it.
+
+Or connect to a TCP listener on another machine:
+
+  socat.exe -d -d VCOM:MyPort1 TCP4:192.168.1.50:5000
+
+MyPort1 is a stable USB serial identity (1-15 ASCII letters/digits), not a COM
+number. Socat prints COM_PORT=COMn. Open that COM port in your serial application.
+Closing socat normally removes the active virtual COM device.
+
+Required driver: usbip-win2 0.9.8.1. Setup includes the official driver installer
+and installs it if the controller driver is absent. Restart Windows if prompted.
+
+The Start menu also contains an uninstaller. Removing socat leaves USBip in
+place. Remove USBip separately through Windows Installed apps if no longer used.
+
+This is an experimental build. See README.md, VERIFICATION.md and
+THIRD_PARTY_NOTICES.md in the installation directory for its limitations,
+verification results and license information.

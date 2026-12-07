@@ -40,7 +40,7 @@ INSTALL = @INSTALL@
 
 #0 CFLAGS = @CFLAGS@ $(CCOPTS) $(DEFS) $(INCLS)
 CFLAGS = @CFLAGS@ $(CCOPTS) $(DEFS) $(CPPFLAGS)
-CLIBS = $(LIBS)
+CLIBS = $(LIBS) -pthread -lsetupapi -lcfgmgr32 -ladvapi32
 #CLIBS = $(LIBS) -lm -lefence
 XIOSRCS = xioinitialize.c xiohelp.c xioparam.c xiodiag.c xioopen.c xioopts.c \
 	xiosignal.c xiosigchld.c xioread.c xiowrite.c \
@@ -55,7 +55,7 @@ XIOSRCS = xioinitialize.c xiohelp.c xioparam.c xiodiag.c xioopen.c xioopts.c \
 	xio-termios.c xio-readline.c \
 	xio-pty.c xio-openssl.c xio-streams.c xio-namespaces.c \
 	xio-ascii.c xiolockfile.c xio-tcpwrap.c xio-fs.c xio-tun.c \
-	xio-stall.c xio-text.c xio-netlink.c
+	xio-stall.c xio-text.c xio-netlink.c xio-vcom.c vcom-usbip.c vcom-win32.c
 
 XIOOBJS = $(XIOSRCS:.c=.o)
 UTLSRCS = error.c dalan.c procan.c procan-cdefs.c hostan.c fdname.c sysutils.c utils.c nestlex.c vsnprintf_r.c snprinterr.c @FILAN@ sycls.c @SSLCLS@
@@ -75,7 +75,7 @@ HFILES = sycls.h sslcls.h error.h dalan.h procan.h filan.h hostan.h sysincludes.
 	xio-system.h xio-shell.h xio-termios.h xio-readline.h \
 	xio-pty.h xio-openssl.h xio-streams.h xio-namespaces.h \
 	xio-ascii.h xiolockfile.h xio-tcpwrap.h xio-fs.h xio-tun.h \
-	xio-stall.h xio-text.h xio-netlink.h
+	xio-stall.h xio-text.h xio-netlink.h xio-vcom.h vcom-usbip.h vcom-win32.h
 
 DOCFILES = README README.FIPS CHANGES FILES EXAMPLES PORTING SECURITY DEVELOPMENT doc/socat.yo doc/socat.1 doc/socat.html FAQ BUGREPORTS COPYING COPYING.OpenSSL doc/dest-unreach.css doc/socat-openssltunnel.html doc/socat-multicast.html doc/socat-tun.html doc/socat-genericsocket.html
 SHFILES = socat-chain.sh socat-mux.sh socat-broker.sh \
@@ -85,6 +85,10 @@ TESTFILES = test.sh socks4echo.sh proxyecho.sh readline-test.sh \
 	proxy.sh socks4a-echo.sh socks5server-echo.sh socks5server-auth.sh
 
 all: progs doc
+
+# The upstream release omits automatic header dependencies. In particular every
+# user of struct single must be rebuilt together when an address adds state.
+$(OFILES): $(HFILES) config.h
 
 scmclean: gitclean
 

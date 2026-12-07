@@ -55,5 +55,6 @@
 #include "xio-fs.h"
 #include "xio-tun.h"
 #include "xio-streams.h"
+#include "xio-vcom.h"
 
 #endif /* !defined(__xiomodes_h_included) */

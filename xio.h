@@ -327,6 +327,7 @@ typedef struct single {
       } interface;
 #endif /* _WITH_INTERFACE */
    } para;
+   void *vcom_context; /* Owned in-process USB/IP endpoint, or NULL. */
 #if WITH_STATS
    unsigned long long blocks_read;
    unsigned long long bytes_read;

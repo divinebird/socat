@@ -413,6 +413,8 @@ const struct addrname addressnames[] = {
    { "UNIX-SEND",	&xioaddr_unix_sendto },
    { "UNIX-SENDTO",	&xioaddr_unix_sendto },
 #endif
+   { "VCOM",                  &xioaddr_vcom },
+   { "VCOM-USBIP",            &xioaddr_vcom_usbip },
 #if WITH_VSOCK
    { "VSOCK",			&xioaddr_vsock_connect },
    { "VSOCK-CONNECT",		&xioaddr_vsock_connect },

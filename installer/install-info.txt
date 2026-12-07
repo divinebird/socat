@@ -1,0 +1,19 @@
+Socat 1.8.1.3 with integrated virtual COM support (experimental)
+
+This installs socat and its required runtime DLLs for the current Windows user.
+Use the "Socat Command Prompt" Start menu shortcut to run socat commands.
+
+The official, unchanged USBip 0.9.8.1 x64 installer is included. If the USBip
+controller driver is absent, setup installs its client components and Microsoft
+Visual C++ runtime. Windows will request administrator permission for this step.
+A restart may be required. No download is needed during installation.
+
+An existing USBip controller driver is kept. This build has been tested with
+USBip 0.9.8.1; compatibility with other versions has not been verified.
+
+Uninstalling socat leaves USBip installed, as other applications may use it.
+USBip can be removed separately through Windows Installed apps.
+
+This is the existing experimental build, with the limitations described in its
+README. The setup wrapper and socat executable are not code signed. The bundled
+upstream USBip installer and Microsoft-signed driver packages are unchanged.

@@ -6,6 +6,7 @@
 
 #include "xiosysincludes.h"
 #include "xioopen.h"
+#include "xio-vcom.h"
 
 #include "xio-process.h"
 #include "xio-named.h"
@@ -146,6 +147,11 @@ int _xioopen_foxec(int xioflags,	/* XIO_RDONLY etc. */
 
    if (!withfork) {
       /*0 struct single *stream1, *stream2;*/
+
+      if (xio_vcom_active()) {
+         Error("nofork is unavailable while VCOM is active; exec would destroy its worker");
+         Exit(1);
+      }
 
       if (!(xioflags & XIO_MAYEXEC /* means exec+nofork */)) {
 	 Error("option nofork is not allowed here");

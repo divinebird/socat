@@ -10,6 +10,7 @@
 #include "xiolockfile.h"
 
 #include "xio-openssl.h"	/* xio_reset_fips_mode() */
+#include "xio-vcom.h"
 
 static int xioinitialized;
 xiofile_t *sock[XIO_MAXSOCK];
@@ -222,6 +223,11 @@ pid_t xio_fork(bool subchild,
    const char *forkwaitstring;
    int forkwaitsecs = 0;
 
+   if (xio_vcom_active()) {
+      errno = ENOTSUP;
+      Error("fork is unavailable while VCOM is active; open VCOM after the forking address");
+      Exit(1); /* Some callers retry ordinary fork failures indefinitely. */
+   }
    if ((pid = Fork()) < 0) {
       Msg1(level, "fork(): %s", strerror(errno));
       return pid;
