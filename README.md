@@ -95,7 +95,10 @@ build instructions below produce one in `artifacts/`.
 
 Setup installs socat and its five runtime DLLs for the current user, with a
 **Socat Command Prompt** Start menu shortcut, a quick-start guide and an
-uninstaller. The shortcut makes `socat.exe` available in that terminal session.
+uninstaller. Setup adds the installation directory to the current user's **PATH**,
+so `socat.exe` is available from any directory in newly opened PowerShell or
+Command Prompt windows. Reopen existing terminals after installation. Uninstall
+removes only the PATH entry setup added and preserves pre-existing entries.
 No separate MSYS2 installation is needed to run the installed application.
 
 The installer includes the unchanged official **USBip 0.9.8.1 x64** setup. If its
@@ -111,7 +114,8 @@ the bundled upstream USBip installer and driver signatures are unchanged.
 
 ## Use
 
-In the installed **Socat Command Prompt**, run `socat.exe` directly. The examples
+After installation, open a new terminal and run `socat.exe` directly. The
+**Socat Command Prompt** Start menu shortcut also remains available. The examples
 below use the packaged build from a source checkout, so run them in PowerShell
 from the repository root with `socat.exe` and its bundled DLLs together in `dist/`.
 
@@ -167,6 +171,9 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 
 # Requires Inno Setup 6 and the official USBip setup in Downloads:
 .\scripts\build-installer.ps1
+
+# Optional installer PATH checks using an isolated registry key:
+.\tests\installer-path-smoke.ps1
 ```
 
 The outputs are the compiled `socat.exe` at the repository root, an application

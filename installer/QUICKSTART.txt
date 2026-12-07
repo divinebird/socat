@@ -1,7 +1,9 @@
 SOCAT WITH VIRTUAL COM SUPPORT
 
-Open Start > Socat VCOM > Socat Command Prompt. The prompt makes this installed
-copy of socat available for that terminal session.
+After installation, open a new PowerShell or Command Prompt window. Setup adds
+socat to your user PATH, so socat.exe works from any directory. Reopen terminals
+that were already running. You can also use Start > Socat VCOM > Socat Command
+Prompt.
 
 Listen for one TCP connection from another machine:
 
@@ -21,8 +23,9 @@ Closing socat normally removes the active virtual COM device.
 Required driver: usbip-win2 0.9.8.1. Setup includes the official driver installer
 and installs it if the controller driver is absent. Restart Windows if prompted.
 
-The Start menu also contains an uninstaller. Removing socat leaves USBip in
-place. Remove USBip separately through Windows Installed apps if no longer used.
+The Start menu also contains an uninstaller. Removing socat removes only the
+PATH entry added by setup and leaves USBip in place. Remove USBip separately
+through Windows Installed apps if no longer used.
 
 This is an experimental build. See README.md, VERIFICATION.md and
 THIRD_PARTY_NOTICES.md in the installation directory for its limitations,

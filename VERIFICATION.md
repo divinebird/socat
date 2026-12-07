@@ -38,6 +38,14 @@ Raw evidence is in `work/logs/tests-final.log`, `live-packaged-final.json`, `dri
 
 Evidence: `work/logs/installer-build.log`, `installer-install.log`, `installer-reinstall.log`, `installer-smoke.json`, `installer-live-vcom.json`, `installer-uninstall.log`, and `installer-uninstall.json`.
 
+## Installer user PATH handling
+
+- `tests/installer-path-smoke.ps1`: **10 cases passed**, exercising the same Pascal helper as the production installer against an isolated registry subtree. The real user PATH was verified unchanged by these tests.
+- Cases cover a missing PATH, an existing empty PATH, raw text and registry type preservation for both `REG_SZ` and `REG_EXPAND_SZ`, reinstall without duplication, quoted/case/trailing-slash/environment-variable equivalents, later user additions, a user-edited owned entry, and changing the install directory.
+- The directory-change test reproduced an old-uninstaller bug before the guard was added. The fixed helper keeps the new directory's entry when the old directory's uninstaller runs.
+- Setup adds the directory to `HKCU\Environment\Path` and records ownership separately. Uninstall removes only an exact installer-owned entry; it preserves pre-existing equivalent entries and other changes. `ChangesEnvironment=yes` requests Windows environment refresh after install and uninstall.
+- Evidence: `work/logs/installer-path-smoke-run.log`, `installer-path-results.json`, and the per-case `installer-path-*-install.log` / `installer-path-*-uninstall.log` files.
+
 ## Fork-based source branch
 
 - Branch: `feat/windows-vcom-usbip`, based directly on `tag-1.8.1.3` of `divinebird/socat`, commit `12c08bf66d709fba17035ce95d85bd218428d9ba`.

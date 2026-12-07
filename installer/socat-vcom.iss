@@ -34,6 +34,7 @@ CloseApplications=yes
 CloseApplicationsFilter=socat.exe
 RestartApplications=no
 SetupLogging=yes
+ChangesEnvironment=yes
 
 [Files]
 ; Extracted only if the prerequisite is missing. Keep before the solid payload.
@@ -48,6 +49,8 @@ Name: "{group}\Quick start"; Filename: "{sys}\notepad.exe"; Parameters: """{app}
 Name: "{group}\Uninstall Socat VCOM"; Filename: "{uninstallexe}"
 
 [Code]
+#include "user-path.iss"
+
 const
   UsbipServiceKey = 'SYSTEM\CurrentControlSet\Services\usbip2_ude';
   UsbipUninstallKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{199505b0-b93d-4521-a8c7-897818e0205a}_is1';
@@ -141,4 +144,14 @@ end;
 function NeedRestart(): Boolean;
 begin
   Result := DriverRestartRequired;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then AddAppToUserPath();
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then RemoveAppFromUserPath();
 end;
