@@ -1,3 +1,8 @@
+USBip driver backend: https://github.com/vadimgrn/usbip-win2
+The Windows VCOM endpoint requires the signed virtual USB controller driver
+from usbip-win2 by Vadym Hrynchyshyn. Socat provides the in-process USB serial
+emulation and byte forwarding.
+
 Source origins and attribution
 ------------------------------
 
@@ -14,6 +19,16 @@ install-sh retains its separate MIT license.
 The USBip integration uses usbip-win2 by Vadym Hrynchyshyn, copyright 2021-2026,
 under the BSD 2-Clause License: https://github.com/vadimgrn/usbip-win2.
 See THIRD_PARTY_NOTICES.md and the adapted source-file notices.
+
+Windows virtual COM fork
+------------------------
+
+This branch adds an integrated VCOM endpoint to socat for Windows. Socat creates
+and manages a virtual COM device through the signed usbip-win2 driver, then
+bridges its bytes to a normal socat endpoint such as TCP.
+
+See README.md for this fork's architecture, examples, build instructions,
+installer behavior and limitations. The original upstream README follows.
 
 
 about
